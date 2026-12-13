@@ -42,10 +42,17 @@ const STICKY_CELL =
 const VALUE_CELL = 'min-w-40 px-3 py-2.5 align-top tabular-nums';
 
 export function SpecComparisonTable({ productIds, caption = 'Perbandingan spesifikasi' }: SpecComparisonTableProps) {
-  const products = productIds
-    .map(getAffiliateProduct)
-    .filter((product): product is AffiliateProduct => product !== undefined)
-    .slice(0, MAX_PRODUCTS);
+  const seenIds = new Set<string>();
+  const products: AffiliateProduct[] = [];
+
+  for (const id of new Set(productIds)) {
+    const product = getAffiliateProduct(id);
+    if (product && !seenIds.has(product.id)) {
+      seenIds.add(product.id);
+      products.push(product);
+      if (products.length >= MAX_PRODUCTS) break;
+    }
+  }
 
   if (products.length < MIN_PRODUCTS) return null;
 

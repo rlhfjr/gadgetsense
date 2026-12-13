@@ -1,20 +1,33 @@
-import { isSanityConfigured, sanityApiVersion, sanityDataset, sanityProjectId } from './env';
+import {
+  getSanityApiVersion,
+  getSanityDataset,
+  getSanityProjectId,
+  isSanityConfigured,
+} from './env';
 
 interface SanityQueryResponse<T> {
   result?: T;
 }
 
-export async function fetchSanityQuery<T>(
+export type SanityQueryResult<T> =
+  | { ok: true; data: T | null }
+  | { ok: false };
+
+export async function fetchSanityResult<T>(
   query: string,
   params?: Record<string, string>,
-): Promise<T | null> {
+): Promise<SanityQueryResult<T>> {
   if (!isSanityConfigured()) {
-    return null;
+    return { ok: false };
   }
+
+  const projectId = getSanityProjectId();
+  const dataset = getSanityDataset();
+  const apiVersion = getSanityApiVersion();
 
   try {
     const url = new URL(
-      `https://${sanityProjectId}.api.sanity.io/v${sanityApiVersion}/data/query/${sanityDataset}`,
+      `https://${projectId}.api.sanity.io/v${apiVersion}/data/query/${dataset}`,
     );
     url.searchParams.set('query', query);
 
@@ -30,13 +43,26 @@ export async function fetchSanityQuery<T>(
 
     if (!response.ok) {
       console.warn(`Sanity query gagal dengan status ${response.status}`);
-      return null;
+      return { ok: false };
     }
 
-    const payload = (await response.json()) as SanityQueryResponse<T>;
-    return payload.result ?? null;
+    const payload = (await response.json()) as SanityQueryResponse<T> | null;
+    if (!payload || typeof payload !== 'object' || Array.isArray(payload)) {
+      console.warn('Sanity query mengembalikan payload JSON tidak valid.');
+      return { ok: false };
+    }
+
+    return { ok: true, data: payload.result ?? null };
   } catch (error) {
     console.warn('Sanity query gagal, menggunakan data contoh lokal.', error);
-    return null;
+    return { ok: false };
   }
+}
+
+export async function fetchSanityQuery<T>(
+  query: string,
+  params?: Record<string, string>,
+): Promise<T | null> {
+  const res = await fetchSanityResult<T>(query, params);
+  return res.ok ? res.data : null;
 }

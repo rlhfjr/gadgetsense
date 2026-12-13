@@ -17,6 +17,8 @@ import { ARTICLE_TYPE_LABEL, getArticlesByCategory } from '@/lib/cms';
 import { formatDate } from '@/lib/format';
 import type { GadgetCategory } from '@/types/gadget';
 
+export const instant = false;
+
 export async function generateStaticParams() {
   return CATEGORY_SLUGS.map((slug) => ({ slug }));
 }
@@ -83,7 +85,13 @@ async function CategoryProductSection({
         })}
       </nav>
 
-      {filteredProducts.length === 0 ? (
+      {allProducts.length === 0 ? (
+        <div className="mt-6 rounded-lg border border-neutral-200 bg-neutral-50 p-6 text-center">
+          <p className="text-sm text-neutral-700">
+            Belum ada produk {CATEGORIES[category].label} yang tersedia.
+          </p>
+        </div>
+      ) : filteredProducts.length === 0 ? (
         <div className="mt-6 rounded-lg border border-neutral-200 bg-neutral-50 p-6 text-center">
           <p className="text-sm text-neutral-700">
             Belum ada produk {CATEGORIES[category].label} di rentang harga ini.

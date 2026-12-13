@@ -1,11 +1,22 @@
 import { Fragment } from 'react';
 import { ProductVerdictCard } from '@/components/affiliate/ProductVerdictCard';
 import { SpecComparisonTable } from '@/components/comparison/SpecComparisonTable';
+import { getAffiliateProduct } from '@/data/affiliates';
 import type { ArticleBlock } from '@/lib/cms';
 
 interface PortableTextRendererProps {
   blocks: readonly ArticleBlock[];
   featuredProductIds: readonly string[];
+}
+
+function getValidProductIds(productIds: readonly string[]): string[] {
+  const validIds: string[] = [];
+  for (const id of new Set(productIds)) {
+    if (getAffiliateProduct(id) !== undefined) {
+      validIds.push(id);
+    }
+  }
+  return validIds;
 }
 
 function InlineAffiliateCards({
@@ -15,13 +26,14 @@ function InlineAffiliateCards({
   productIds: readonly string[];
   note?: string;
 }) {
-  if (productIds.length === 0) return null;
+  const validProductIds = getValidProductIds(productIds);
+  if (validProductIds.length === 0) return null;
 
   return (
     <div className="not-prose my-6 space-y-3">
       {note && <p className="text-sm font-medium text-neutral-700">{note}</p>}
-      <div className={`grid gap-4 ${productIds.length > 1 ? 'sm:grid-cols-2' : ''}`}>
-        {productIds.map((id) => (
+      <div className={`grid gap-4 ${validProductIds.length > 1 ? 'sm:grid-cols-2' : ''}`}>
+        {validProductIds.map((id) => (
           <ProductVerdictCard key={id} productId={id} />
         ))}
       </div>
@@ -91,17 +103,22 @@ export function PortableTextRenderer({
         }
 
         if (block.type === 'specComparisonBlock') {
+          const validProductIds = getValidProductIds(block.productIds);
+          if (validProductIds.length < 2) return null;
+
           return (
             <div key={`spec-${index}`} className="not-prose my-6 space-y-3">
               {block.title && (
                 <h3 className="text-base font-semibold text-neutral-900">{block.title}</h3>
               )}
-              <SpecComparisonTable productIds={block.productIds} />
+              <SpecComparisonTable productIds={validProductIds} />
             </div>
           );
         }
 
         if (block.type === 'productSpotlightBlock') {
+          if (getAffiliateProduct(block.productId) === undefined) return null;
+
           return (
             <div
               key={`spotlight-${index}`}

@@ -6,36 +6,57 @@ import { ProductVerdictCard } from '@/components/affiliate/ProductVerdictCard';
 import { StickyMobileBar } from '@/components/affiliate/StickyMobileBar';
 import { PortableTextRenderer } from '@/components/article/PortableTextRenderer';
 import { SpecComparisonTable } from '@/components/comparison/SpecComparisonTable';
+import { getAffiliateProduct } from '@/data/affiliates';
 import { CATEGORIES } from '@/data/categories';
 import {
+  ARTICLE_PLACEHOLDER_SLUG,
   ARTICLE_TYPE_LABEL,
   getAllArticles,
   getArticleBySlug,
   getRelatedArticles,
+  isValidArticleSlug,
 } from '@/lib/cms';
 import { formatDate } from '@/lib/format';
 import { SITE_NAME, getSiteUrl } from '@/lib/site';
 
+export const instant = false;
+
 export async function generateStaticParams() {
   const articles = await getAllArticles();
-  if (articles.length === 0) {
-    return [{ slug: 'contoh-artikel-gadgetsense' }];
+  const seen = new Set<string>();
+  const params: { slug: string }[] = [];
+
+  for (const article of articles) {
+    const slug = article.slug.trim();
+    if (!isValidArticleSlug(slug) || seen.has(slug)) {
+      continue;
+    }
+    seen.add(slug);
+    params.push({ slug });
   }
 
-  return articles.map((article) => ({ slug: article.slug }));
+  if (params.length === 0) {
+    return [{ slug: ARTICLE_PLACEHOLDER_SLUG }];
+  }
+
+  return params;
 }
 
 export async function generateMetadata({
   params,
 }: PageProps<'/artikel/[slug]'>): Promise<Metadata> {
   const { slug } = await params;
+  if (slug === ARTICLE_PLACEHOLDER_SLUG) {
+    return { title: { absolute: `Artikel Tidak Ditemukan | ${SITE_NAME}` } };
+  }
+
   const article = await getArticleBySlug(slug);
   if (!article) {
     return { title: { absolute: `Artikel Tidak Ditemukan | ${SITE_NAME}` } };
   }
 
   const siteUrl = getSiteUrl();
-  const articleUrl = `${siteUrl}/artikel/${article.slug}`;
+  const articleUrl = `${siteUrl}/artikel/${encodeURIComponent(article.slug)}`;
   const fullTitle = `${article.title} | ${SITE_NAME}`;
 
   return {
@@ -56,14 +77,21 @@ export async function generateMetadata({
 
 export default async function ArticlePage({ params }: PageProps<'/artikel/[slug]'>) {
   const { slug } = await params;
+  if (slug === ARTICLE_PLACEHOLDER_SLUG) {
+    notFound();
+  }
+
   const article = await getArticleBySlug(slug);
   if (!article) notFound();
 
   const categoryMeta = CATEGORIES[article.category];
-  const primaryProductId = article.featuredProductIds[0];
+  const validProductIds = Array.from(new Set(article.featuredProductIds)).filter(
+    (id) => getAffiliateProduct(id) !== undefined,
+  );
+  const primaryProductId = validProductIds[0];
   const relatedArticles = await getRelatedArticles(article, 2);
   const siteUrl = getSiteUrl();
-  const articleUrl = `${siteUrl}/artikel/${article.slug}`;
+  const articleUrl = `${siteUrl}/artikel/${encodeURIComponent(article.slug)}`;
 
   const jsonLd = {
     '@context': 'https://schema.org',
@@ -97,7 +125,11 @@ export default async function ArticlePage({ params }: PageProps<'/artikel/[slug]
           __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c'),
         }}
       />
-      <article className="mx-auto w-full max-w-3xl px-4 pt-6 pb-28 sm:pt-10 md:pb-14">
+      <article
+        className={`mx-auto w-full max-w-3xl px-4 pt-6 sm:pt-10 ${
+          validProductIds.length > 0 ? 'pb-28 md:pb-14' : 'pb-14'
+        }`}
+      >
         <nav aria-label="Breadcrumb" className="text-xs text-neutral-500">
           <ol className="flex flex-wrap items-center gap-1.5">
             <li>
@@ -130,12 +162,10 @@ export default async function ArticlePage({ params }: PageProps<'/artikel/[slug]
           </p>
         </header>
 
-        {article.featuredProductIds.length > 0 && (
+        {validProductIds.length > 0 && (
           <section aria-label="Ringkasan produk utama" className="mt-6">
-            <div
-              className={`grid gap-4 ${article.featuredProductIds.length > 1 ? 'sm:grid-cols-2' : ''}`}
-            >
-              {article.featuredProductIds.map((id) => (
+            <div className={`grid gap-4 ${validProductIds.length > 1 ? 'sm:grid-cols-2' : ''}`}>
+              {validProductIds.map((id) => (
                 <ProductVerdictCard key={id} productId={id} />
               ))}
             </div>
@@ -145,46 +175,52 @@ export default async function ArticlePage({ params }: PageProps<'/artikel/[slug]
         {(article.pros.length > 0 || article.cons.length > 0) && (
           <section
             aria-label="Kelebihan dan kekurangan"
-            className="mt-6 grid gap-4 rounded-lg border border-neutral-200 bg-neutral-50 p-4 sm:grid-cols-2"
+            className={`mt-6 grid gap-4 rounded-lg border border-neutral-200 bg-neutral-50 p-4 ${
+              article.pros.length > 0 && article.cons.length > 0 ? 'sm:grid-cols-2' : ''
+            }`}
           >
-            <div>
-              <h2 className="text-sm font-semibold text-neutral-900">Kelebihan</h2>
-              <ul className="mt-2 list-disc space-y-1.5 pl-4 text-sm text-neutral-700">
-                {article.pros.map((item) => (
-                  <li key={item}>{item}</li>
-                ))}
-              </ul>
-            </div>
-            <div>
-              <h2 className="text-sm font-semibold text-neutral-900">Kekurangan</h2>
-              <ul className="mt-2 list-disc space-y-1.5 pl-4 text-sm text-neutral-700">
-                {article.cons.map((item) => (
-                  <li key={item}>{item}</li>
-                ))}
-              </ul>
-            </div>
+            {article.pros.length > 0 && (
+              <div>
+                <h2 className="text-sm font-semibold text-neutral-900">Kelebihan</h2>
+                <ul className="mt-2 list-disc space-y-1.5 pl-4 text-sm text-neutral-700">
+                  {article.pros.map((item, idx) => (
+                    <li key={`${idx}-${item}`}>{item}</li>
+                  ))}
+                </ul>
+              </div>
+            )}
+            {article.cons.length > 0 && (
+              <div>
+                <h2 className="text-sm font-semibold text-neutral-900">Kekurangan</h2>
+                <ul className="mt-2 list-disc space-y-1.5 pl-4 text-sm text-neutral-700">
+                  {article.cons.map((item, idx) => (
+                    <li key={`${idx}-${item}`}>{item}</li>
+                  ))}
+                </ul>
+              </div>
+            )}
           </section>
         )}
 
         <div className="mt-8">
           <PortableTextRenderer
             blocks={article.body}
-            featuredProductIds={article.featuredProductIds}
+            featuredProductIds={validProductIds}
           />
         </div>
 
-        {article.featuredProductIds.length >= 2 && (
+        {validProductIds.length >= 2 && (
           <section aria-labelledby="spesifikasi-ringkas" className="mt-10">
             <h2 id="spesifikasi-ringkas" className="text-lg font-semibold text-neutral-900">
               Perbandingan Spesifikasi
             </h2>
             <div className="mt-3">
-              <SpecComparisonTable productIds={article.featuredProductIds} />
+              <SpecComparisonTable productIds={validProductIds} />
             </div>
           </section>
         )}
 
-        {article.featuredProductIds.length > 0 && (
+        {validProductIds.length > 0 && (
           <section
             aria-labelledby="cek-harga-terbaru"
             className="mt-10 rounded-lg border border-neutral-200 bg-neutral-50 p-4 sm:p-5"
@@ -195,10 +231,8 @@ export default async function ArticlePage({ params }: PageProps<'/artikel/[slug]
             <p className="mt-1 text-sm text-neutral-600">
               Bandingkan ketersediaan stok dan promo terbaru sebelum memutuskan membeli.
             </p>
-            <div
-              className={`mt-4 grid gap-4 ${article.featuredProductIds.length > 1 ? 'sm:grid-cols-2' : ''}`}
-            >
-              {article.featuredProductIds.map((id) => (
+            <div className={`mt-4 grid gap-4 ${validProductIds.length > 1 ? 'sm:grid-cols-2' : ''}`}>
+              {validProductIds.map((id) => (
                 <ProductVerdictCard key={`bottom-${id}`} productId={id} />
               ))}
             </div>

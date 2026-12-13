@@ -43,29 +43,37 @@ export default async function HomePage() {
         <h2 id="artikel-terbaru" className="text-xl font-semibold text-neutral-900">
           Artikel Terbaru
         </h2>
-        <ul className="mt-4 grid gap-4 md:grid-cols-3">
-          {articles.map((article) => (
-            <li
-              key={article.slug}
-              className="flex flex-col rounded-lg border border-neutral-200 bg-white p-4 transition-colors hover:border-neutral-400"
-            >
-              <p className="text-xs font-medium uppercase tracking-wide text-neutral-500">
-                {ARTICLE_TYPE_LABEL[article.articleType]} · {CATEGORIES[article.category].label}
-              </p>
-              <h3 className="mt-1.5 text-base font-semibold leading-snug text-neutral-900">
-                <Link href={`/artikel/${article.slug}`} className="hover:underline">
-                  {article.title}
-                </Link>
-              </h3>
-              <p className="mt-2 flex-1 text-sm leading-relaxed text-neutral-600">
-                {article.excerpt}
-              </p>
-              <p className="mt-4 text-xs tabular-nums text-neutral-500">
-                Diperbarui <time dateTime={article.updatedAt}>{formatDate(article.updatedAt)}</time>
-              </p>
-            </li>
-          ))}
-        </ul>
+        {articles.length === 0 ? (
+          <div className="mt-4 rounded-lg border border-neutral-200 bg-neutral-50 p-6 text-center">
+            <p className="text-sm text-neutral-600">
+              Belum ada artikel yang dipublikasikan saat ini.
+            </p>
+          </div>
+        ) : (
+          <ul className="mt-4 grid gap-4 md:grid-cols-3">
+            {articles.map((article) => (
+              <li
+                key={article.slug}
+                className="flex flex-col rounded-lg border border-neutral-200 bg-white p-4 transition-colors hover:border-neutral-400"
+              >
+                <p className="text-xs font-medium uppercase tracking-wide text-neutral-500">
+                  {ARTICLE_TYPE_LABEL[article.articleType]} · {CATEGORIES[article.category].label}
+                </p>
+                <h3 className="mt-1.5 text-base font-semibold leading-snug text-neutral-900">
+                  <Link href={`/artikel/${article.slug}`} className="hover:underline">
+                    {article.title}
+                  </Link>
+                </h3>
+                <p className="mt-2 flex-1 text-sm leading-relaxed text-neutral-600">
+                  {article.excerpt}
+                </p>
+                <p className="mt-4 text-xs tabular-nums text-neutral-500">
+                  Diperbarui <time dateTime={article.updatedAt}>{formatDate(article.updatedAt)}</time>
+                </p>
+              </li>
+            ))}
+          </ul>
+        )}
       </section>
 
       <section aria-labelledby="pilihan-redaksi" className="mt-10">

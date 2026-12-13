@@ -30,6 +30,23 @@ const SIZE_STYLE: Record<ButtonSize, string> = {
 };
 
 const BASE_STYLE = 'inline-flex items-center justify-center gap-1.5 rounded-md font-semibold whitespace-nowrap';
+const DISABLED_STYLE = 'cursor-not-allowed border border-neutral-200 bg-neutral-50 text-neutral-500';
+
+function getValidHttpUrl(rawUrl: string | undefined): string | null {
+  if (typeof rawUrl !== 'string') return null;
+  const trimmed = rawUrl.trim();
+  if (!trimmed) return null;
+
+  try {
+    const parsed = new URL(trimmed);
+    if (parsed.protocol === 'http:' || parsed.protocol === 'https:') {
+      return trimmed;
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
 
 export function AffiliateButton({
   product,
@@ -46,16 +63,31 @@ export function AffiliateButton({
         type="button"
         disabled
         aria-label={`${product.name} stok kosong di ${label}`}
-        className={`${BASE_STYLE} ${sizeStyle} cursor-not-allowed border border-neutral-200 bg-neutral-50 text-neutral-500 ${className}`}
+        className={`${BASE_STYLE} ${sizeStyle} ${DISABLED_STYLE} ${className}`}
       >
         Stok Kosong
       </button>
     );
   }
 
+  const validHref = getValidHttpUrl(product.links?.[platform]);
+
+  if (!validHref) {
+    return (
+      <button
+        type="button"
+        disabled
+        aria-label={`Tautan ${product.name} di ${label} belum tersedia`}
+        className={`${BASE_STYLE} ${sizeStyle} ${DISABLED_STYLE} ${className}`}
+      >
+        Tautan Belum Tersedia
+      </button>
+    );
+  }
+
   return (
     <a
-      href={product.links[platform]}
+      href={validHref}
       target="_blank"
       rel="nofollow sponsored noopener"
       aria-label={`Cek ${product.name} di ${label} (tab baru)`}

@@ -1,11 +1,14 @@
+import { createHash, timingSafeEqual } from 'node:crypto';
 import { revalidatePath, revalidateTag } from 'next/cache';
 import { NextResponse } from 'next/server';
 import { CATEGORY_SLUGS, isGadgetCategory } from '@/data/categories';
 
-interface SanityWebhookPayload {
-  _type?: string;
-  slug?: string | { current?: string };
-  category?: string;
+const VALID_REVALIDATE_SLUG_REGEX = /^[a-z0-9][a-z0-9-_]{0,199}$/i;
+
+function secretsMatch(provided: string, expected: string): boolean {
+  const providedDigest = createHash('sha256').update(provided).digest();
+  const expectedDigest = createHash('sha256').update(expected).digest();
+  return timingSafeEqual(providedDigest, expectedDigest);
 }
 
 function extractSecret(request: Request): string | null {
@@ -21,14 +24,39 @@ function extractSecret(request: Request): string | null {
   return url.searchParams.get('secret');
 }
 
-function extractSlug(payload: SanityWebhookPayload): string | undefined {
-  if (typeof payload.slug === 'string' && payload.slug.trim()) {
-    return payload.slug.trim();
+function parseSlug(
+  rawSlug: unknown,
+): { ok: true; slug: string | undefined } | { ok: false } {
+  if (rawSlug === undefined || rawSlug === null) {
+    return { ok: true, slug: undefined };
   }
-  if (payload.slug && typeof payload.slug === 'object' && payload.slug.current?.trim()) {
-    return payload.slug.current.trim();
+
+  let rawString: string;
+  if (typeof rawSlug === 'string') {
+    rawString = rawSlug;
+  } else if (typeof rawSlug === 'object' && !Array.isArray(rawSlug)) {
+    const current = (rawSlug as Record<string, unknown>).current;
+    if (current === undefined || current === null) {
+      return { ok: true, slug: undefined };
+    }
+    if (typeof current !== 'string') {
+      return { ok: false };
+    }
+    rawString = current;
+  } else {
+    return { ok: false };
   }
-  return undefined;
+
+  const trimmed = rawString.trim();
+  if (!trimmed) {
+    return { ok: true, slug: undefined };
+  }
+
+  if (!VALID_REVALIDATE_SLUG_REGEX.test(trimmed)) {
+    return { ok: false };
+  }
+
+  return { ok: true, slug: trimmed };
 }
 
 export async function POST(request: Request) {
@@ -41,22 +69,43 @@ export async function POST(request: Request) {
   }
 
   const providedSecret = extractSecret(request);
-  if (!providedSecret || providedSecret !== configuredSecret) {
+  if (!providedSecret || !secretsMatch(providedSecret, configuredSecret)) {
     return NextResponse.json({ message: 'Token revalidasi tidak valid.' }, { status: 401 });
   }
 
-  let payload: SanityWebhookPayload = {};
+  let rawPayload: unknown = {};
   try {
     const text = await request.text();
     if (text.trim()) {
-      payload = JSON.parse(text) as SanityWebhookPayload;
+      rawPayload = JSON.parse(text);
     }
   } catch {
     return NextResponse.json({ message: 'Payload JSON tidak valid.' }, { status: 400 });
   }
 
-  const slug = extractSlug(payload);
-  const category = payload.category?.trim();
+  if (rawPayload === null || typeof rawPayload !== 'object' || Array.isArray(rawPayload)) {
+    return NextResponse.json({ message: 'Payload JSON harus berupa objek.' }, { status: 400 });
+  }
+
+  const payload = rawPayload as Record<string, unknown>;
+
+  const parsedSlug = parseSlug(payload.slug);
+  if (!parsedSlug.ok) {
+    return NextResponse.json({ message: 'Slug tidak valid.' }, { status: 400 });
+  }
+
+  if (
+    payload.category !== undefined &&
+    payload.category !== null &&
+    typeof payload.category !== 'string'
+  ) {
+    return NextResponse.json({ message: 'Kategori tidak valid.' }, { status: 400 });
+  }
+
+  const slug = parsedSlug.slug;
+  const trimmedCategory =
+    typeof payload.category === 'string' ? payload.category.trim() : undefined;
+  const category = trimmedCategory || undefined;
 
   revalidateTag('articles', 'max');
 
