@@ -1,5 +1,6 @@
 import { AffiliateButton } from '@/components/affiliate/AffiliateButton';
-import { getAffiliateProduct, toAffiliateButtonData } from '@/data/affiliates';
+import { toAffiliateButtonData } from '@/data/affiliates';
+import { getAffiliateProductById } from '@/lib/products';
 
 interface StickyMobileBarProps {
   productId: string;
@@ -9,8 +10,8 @@ interface StickyMobileBarProps {
  * Bar beli cepat di bawah layar HP. Halaman yang memakainya perlu memberi ruang
  * bawah (mis. `pb-24 md:pb-0`) agar konten terakhir tidak tertutup.
  */
-export function StickyMobileBar({ productId }: StickyMobileBarProps) {
-  const product = getAffiliateProduct(productId);
+export async function StickyMobileBar({ productId }: StickyMobileBarProps) {
+  const product = await getAffiliateProductById(productId);
   if (!product) return null;
 
   const buttonData = toAffiliateButtonData(product);

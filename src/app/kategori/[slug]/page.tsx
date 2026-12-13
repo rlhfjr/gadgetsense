@@ -5,7 +5,6 @@ import { notFound } from 'next/navigation';
 import { DisclosureBox } from '@/components/affiliate/DisclosureBox';
 import { ProductVerdictCard } from '@/components/affiliate/ProductVerdictCard';
 import { SpecComparisonTable } from '@/components/comparison/SpecComparisonTable';
-import { getProductsByCategory } from '@/data/affiliates';
 import { CATEGORIES, CATEGORY_SLUGS, isGadgetCategory } from '@/data/categories';
 import {
   PRICE_RANGE_PARAM,
@@ -15,6 +14,7 @@ import {
 } from '@/data/price-ranges';
 import { ARTICLE_TYPE_LABEL, getArticlesByCategory } from '@/lib/cms';
 import { formatDate } from '@/lib/format';
+import { getAffiliateProductsByCategory } from '@/lib/products';
 import type { GadgetCategory } from '@/types/gadget';
 
 export const instant = false;
@@ -44,7 +44,7 @@ async function CategoryProductSection({
 }) {
   const resolvedParams = await searchParams;
   const activeRange = parsePriceRange(resolvedParams[PRICE_RANGE_PARAM]);
-  const allProducts = getProductsByCategory(category);
+  const allProducts = await getAffiliateProductsByCategory(category);
   const filteredProducts = allProducts.filter((product) =>
     isInPriceRange(product.priceRef, activeRange),
   );

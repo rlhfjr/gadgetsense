@@ -6,7 +6,6 @@ import { ProductVerdictCard } from '@/components/affiliate/ProductVerdictCard';
 import { StickyMobileBar } from '@/components/affiliate/StickyMobileBar';
 import { PortableTextRenderer } from '@/components/article/PortableTextRenderer';
 import { SpecComparisonTable } from '@/components/comparison/SpecComparisonTable';
-import { getAffiliateProduct } from '@/data/affiliates';
 import { CATEGORIES } from '@/data/categories';
 import {
   ARTICLE_PLACEHOLDER_SLUG,
@@ -17,6 +16,7 @@ import {
   isValidArticleSlug,
 } from '@/lib/cms';
 import { formatDate } from '@/lib/format';
+import { getAffiliateProductsByIds } from '@/lib/products';
 import { SITE_NAME, getSiteUrl } from '@/lib/site';
 
 export const instant = false;
@@ -85,9 +85,8 @@ export default async function ArticlePage({ params }: PageProps<'/artikel/[slug]
   if (!article) notFound();
 
   const categoryMeta = CATEGORIES[article.category];
-  const validProductIds = Array.from(new Set(article.featuredProductIds)).filter(
-    (id) => getAffiliateProduct(id) !== undefined,
-  );
+  const resolvedProducts = await getAffiliateProductsByIds(article.featuredProductIds);
+  const validProductIds = resolvedProducts.map((product) => product.id);
   const primaryProductId = validProductIds[0];
   const relatedArticles = await getRelatedArticles(article, 2);
   const siteUrl = getSiteUrl();

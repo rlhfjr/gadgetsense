@@ -1,6 +1,7 @@
 import { AffiliateButton } from '@/components/affiliate/AffiliateButton';
-import { getAffiliateProduct, toAffiliateButtonData } from '@/data/affiliates';
+import { toAffiliateButtonData } from '@/data/affiliates';
 import { SPEC_FIELDS } from '@/data/spec-fields';
+import { getAffiliateProductsByIds } from '@/lib/products';
 import type { AffiliateProduct } from '@/types/gadget';
 
 interface SpecComparisonTableProps {
@@ -41,18 +42,11 @@ const STICKY_CELL =
   'sticky left-0 z-10 w-32 min-w-32 border-r border-neutral-200 bg-white px-3 py-2.5 text-left align-top sm:w-40 sm:min-w-40';
 const VALUE_CELL = 'min-w-40 px-3 py-2.5 align-top tabular-nums';
 
-export function SpecComparisonTable({ productIds, caption = 'Perbandingan spesifikasi' }: SpecComparisonTableProps) {
-  const seenIds = new Set<string>();
-  const products: AffiliateProduct[] = [];
-
-  for (const id of new Set(productIds)) {
-    const product = getAffiliateProduct(id);
-    if (product && !seenIds.has(product.id)) {
-      seenIds.add(product.id);
-      products.push(product);
-      if (products.length >= MAX_PRODUCTS) break;
-    }
-  }
+export async function SpecComparisonTable({
+  productIds,
+  caption = 'Perbandingan spesifikasi',
+}: SpecComparisonTableProps) {
+  const products = (await getAffiliateProductsByIds(productIds)).slice(0, MAX_PRODUCTS);
 
   if (products.length < MIN_PRODUCTS) return null;
 

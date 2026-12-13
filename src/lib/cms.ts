@@ -1,7 +1,10 @@
 import { cacheTag } from 'next/cache';
+import { ARTICLE_TYPE_LABEL, type ArticleType } from '@/data/article-types';
 import { isGadgetCategory } from '@/data/categories';
-import { runSupabaseQuery } from '@/lib/supabase';
+import { createSupabaseServiceClient, runSupabaseQuery } from '@/lib/supabase';
 import type { GadgetCategory } from '@/types/gadget';
+
+export { ARTICLE_TYPE_LABEL, type ArticleType };
 
 export const ARTICLE_PLACEHOLDER_SLUG = '__placeholder__';
 
@@ -21,8 +24,6 @@ export function isValidArticleSlug(slug: string): boolean {
   }
   return true;
 }
-
-export type ArticleType = 'review' | 'comparison' | 'guide';
 
 export type ArticleBlock =
   | { type: 'h2'; text: string }
@@ -47,12 +48,6 @@ export interface Article {
   cons: readonly string[];
   body: readonly ArticleBlock[];
 }
-
-export const ARTICLE_TYPE_LABEL: Record<ArticleType, string> = {
-  review: 'Ulasan',
-  comparison: 'Perbandingan',
-  guide: 'Panduan Beli',
-};
 
 export const ARTICLES: readonly Article[] = [
   {
@@ -206,11 +201,11 @@ export const ARTICLES: readonly Article[] = [
   },
 ];
 
-/** Kolom tabel `public.articles` di Supabase (lihat supabase/schema.sql). */
-const ARTICLE_COLUMNS =
-  'slug, title, article_type, category, excerpt, featured_product_ids, pros, cons, body, published_at, updated_at';
+export const ARTICLE_COLUMNS =
+  'id, slug, title, article_type, category, excerpt, featured_product_ids, pros, cons, body, published_at, updated_at, is_published';
 
 interface ArticleRow {
+  id?: unknown;
   slug?: unknown;
   title?: unknown;
   article_type?: unknown;
@@ -222,6 +217,29 @@ interface ArticleRow {
   pros?: unknown;
   cons?: unknown;
   body?: unknown;
+  is_published?: unknown;
+}
+
+export interface AdminArticle extends Article {
+  id?: string;
+  isPublished: boolean;
+  rawBodyText: string;
+}
+
+export function blocksToMarkdownText(blocks: readonly ArticleBlock[]): string {
+  const sections: string[] = [];
+  for (const block of blocks) {
+    if (block.type === 'h2') {
+      sections.push(`## ${block.text}`);
+    } else if (block.type === 'h3') {
+      sections.push(`### ${block.text}`);
+    } else if (block.type === 'p') {
+      sections.push(block.text);
+    } else if (block.type === 'ul') {
+      sections.push(block.items.map((item) => `- ${item}`).join('\n'));
+    }
+  }
+  return sections.join('\n\n');
 }
 
 const DEFAULT_ARTICLE_DATE = '2026-12-01';
@@ -267,7 +285,7 @@ function optionalText(value: unknown): string | undefined {
 }
 
 /** Mengubah body teks sederhana ("## ", "### ", "- ", paragraf) menjadi blok artikel. */
-function parseTextBody(raw: string): ArticleBlock[] {
+export function parseTextBody(raw: string): ArticleBlock[] {
   const blocks: ArticleBlock[] = [];
   let listItems: string[] = [];
   let paragraph: string[] = [];
@@ -520,4 +538,54 @@ export async function getRelatedArticles(current: Article, limit = 2): Promise<A
     (article) => article.slug !== current.slug && article.category !== current.category,
   );
   return [...sameCategory, ...others].slice(0, limit);
+}
+
+export async function getAdminArticles(): Promise<{
+  articles: AdminArticle[];
+  fromSupabase: boolean;
+}> {
+  const fallback: AdminArticle[] = ARTICLES.map((article) => ({
+    ...article,
+    isPublished: true,
+    rawBodyText: blocksToMarkdownText(article.body),
+  }));
+
+  const service = createSupabaseServiceClient();
+  if (!service) {
+    return { articles: fallback, fromSupabase: false };
+  }
+
+  try {
+    const { data, error } = await service
+      .from('articles')
+      .select(ARTICLE_COLUMNS)
+      .order('updated_at', { ascending: false });
+
+    if (error) {
+      console.warn(`Query admin artikel gagal: ${error.message}`);
+      return { articles: fallback, fromSupabase: false };
+    }
+
+    if (!Array.isArray(data)) {
+      return { articles: [], fromSupabase: true };
+    }
+
+    const articles: AdminArticle[] = [];
+    for (const raw of data) {
+      const normalized = normalizeArticleRow(raw);
+      if (!normalized) continue;
+      const row = raw as ArticleRow;
+      articles.push({
+        ...normalized,
+        id: typeof row.id === 'string' ? row.id : undefined,
+        isPublished: row.is_published === undefined ? false : Boolean(row.is_published),
+        rawBodyText: blocksToMarkdownText(normalized.body),
+      });
+    }
+
+    return { articles, fromSupabase: true };
+  } catch (error) {
+    console.warn('Query admin artikel gagal:', error);
+    return { articles: fallback, fromSupabase: false };
+  }
 }

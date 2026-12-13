@@ -36,29 +36,66 @@ function restoreEnv() {
   }
 }
 
+async function renderAsyncToMarkup(node) {
+  async function resolveNode(el) {
+    if (
+      el === null ||
+      el === undefined ||
+      typeof el === 'boolean' ||
+      typeof el === 'string' ||
+      typeof el === 'number'
+    ) {
+      return el;
+    }
+    if (Array.isArray(el)) {
+      return Promise.all(el.map(resolveNode));
+    }
+    if (typeof el === 'object' && 'type' in el) {
+      if (typeof el.type === 'function') {
+        const rendered = await el.type(el.props);
+        return resolveNode(rendered);
+      }
+      if (el.props && 'children' in el.props) {
+        const resolvedChildren = await resolveNode(el.props.children);
+        return { ...el, props: { ...el.props, children: resolvedChildren } };
+      }
+    }
+    return el;
+  }
+  const tree = await resolveNode(node);
+  return tree ? renderToStaticMarkup(tree) : '';
+}
+
 describe('UI components resilience', () => {
+  beforeEach(() => {
+    delete process.env.NEXT_PUBLIC_SUPABASE_URL;
+    delete process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+    globalThis.fetch = originalFetch;
+    nextStubs.reset();
+  });
+
   after(() => {
     globalThis.fetch = originalFetch;
     restoreEnv();
     loader.dispose();
   });
 
-  it('SpecComparisonTable deduplicates productIds, skips unknown IDs, and caps at 4 products', () => {
-    const dupSingleHtml = renderToStaticMarkup(
+  it('SpecComparisonTable deduplicates productIds, skips unknown IDs, and caps at 4 products', async () => {
+    const dupSingleHtml = await renderAsyncToMarkup(
       createElement(SpecComparisonTable, {
         productIds: ['hp-samsung-galaxy-a56', 'hp-samsung-galaxy-a56'],
       }),
     );
     assert.equal(dupSingleHtml, '');
 
-    const unknownHtml = renderToStaticMarkup(
+    const unknownHtml = await renderAsyncToMarkup(
       createElement(SpecComparisonTable, {
         productIds: ['unknown-1', 'unknown-2'],
       }),
     );
     assert.equal(unknownHtml, '');
 
-    const dupPairHtml = renderToStaticMarkup(
+    const dupPairHtml = await renderAsyncToMarkup(
       createElement(SpecComparisonTable, {
         productIds: ['hp-samsung-galaxy-a56', 'hp-samsung-galaxy-a56', 'hp-redmi-note-14'],
       }),
@@ -67,7 +104,7 @@ describe('UI components resilience', () => {
     assert.ok(dupPairHtml.includes('Samsung Galaxy A56 5G'));
     assert.ok(dupPairHtml.includes('Redmi Note 14'));
 
-    const cappedHtml = renderToStaticMarkup(
+    const cappedHtml = await renderAsyncToMarkup(
       createElement(SpecComparisonTable, {
         productIds: [
           'hp-samsung-galaxy-a56',
@@ -83,8 +120,8 @@ describe('UI components resilience', () => {
     assert.equal(cappedHtml.includes('ASUS Vivobook 14 OLED'), false);
   });
 
-  it('PortableTextRenderer suppresses orphaned headings, notes, and spotlights for unknown productIds', () => {
-    const html = renderToStaticMarkup(
+  it('PortableTextRenderer suppresses orphaned headings, notes, and spotlights for unknown productIds', async () => {
+    const html = await renderAsyncToMarkup(
       createElement(PortableTextRenderer, {
         featuredProductIds: ['unknown-featured'],
         blocks: [
@@ -118,7 +155,7 @@ describe('UI components resilience', () => {
     assert.equal(html.includes('Orphan Badge'), false);
     assert.equal(html.includes('Orphan Summary'), false);
 
-    const validHtml = renderToStaticMarkup(
+    const validHtml = await renderAsyncToMarkup(
       createElement(PortableTextRenderer, {
         featuredProductIds: ['hp-samsung-galaxy-a56'],
         blocks: [
@@ -286,8 +323,10 @@ describe('POST /api/revalidate', () => {
     assert.equal(scopedJson.category, 'hp');
     assert.deepEqual(nextStubs.revalidateTagCalls, [
       ['articles', 'max'],
+      ['products', 'max'],
       ['article:ulasan-samsung-galaxy-a56-5g', 'max'],
       ['category:hp', 'max'],
+      ['products:hp', 'max'],
     ]);
     assert.deepEqual(nextStubs.revalidatePathCalls, [
       ['/artikel/ulasan-samsung-galaxy-a56-5g', undefined],
@@ -318,9 +357,12 @@ describe('POST /api/revalidate', () => {
     assert.equal(webhookRes.status, 200);
     assert.deepEqual(nextStubs.revalidateTagCalls, [
       ['articles', 'max'],
+      ['products', 'max'],
       ['article:artikel-baru', 'max'],
       ['category:laptop', 'max'],
+      ['products:laptop', 'max'],
       ['category:tablet', 'max'],
+      ['products:tablet', 'max'],
     ]);
   });
 });
@@ -412,7 +454,7 @@ describe('/artikel/[slug] page & sitemap contracts', () => {
     const pageEl = await articlePageMod.default({
       params: Promise.resolve({ slug: 'artikel-tanpa-produk' }),
     });
-    const html = renderToStaticMarkup(pageEl);
+    const html = await renderAsyncToMarkup(pageEl);
     assert.ok(html.includes('Artikel Tanpa Produk'));
     assert.ok(html.includes('pb-14'));
     assert.equal(html.includes('Ringkasan produk utama'), false);

@@ -1,18 +1,18 @@
 import { Fragment } from 'react';
 import { ProductVerdictCard } from '@/components/affiliate/ProductVerdictCard';
 import { SpecComparisonTable } from '@/components/comparison/SpecComparisonTable';
-import { getAffiliateProduct } from '@/data/affiliates';
 import type { ArticleBlock } from '@/lib/cms';
+import { getAffiliateProductsByIds } from '@/lib/products';
 
 interface PortableTextRendererProps {
   blocks: readonly ArticleBlock[];
   featuredProductIds: readonly string[];
 }
 
-function getValidProductIds(productIds: readonly string[]): string[] {
+function filterValidIds(productIds: readonly string[], validSet: ReadonlySet<string>): string[] {
   const validIds: string[] = [];
   for (const id of new Set(productIds)) {
-    if (getAffiliateProduct(id) !== undefined) {
+    if (validSet.has(id)) {
       validIds.push(id);
     }
   }
@@ -21,12 +21,14 @@ function getValidProductIds(productIds: readonly string[]): string[] {
 
 function InlineAffiliateCards({
   productIds,
+  validSet,
   note,
 }: {
   productIds: readonly string[];
+  validSet: ReadonlySet<string>;
   note?: string;
 }) {
-  const validProductIds = getValidProductIds(productIds);
+  const validProductIds = filterValidIds(productIds, validSet);
   if (validProductIds.length === 0) return null;
 
   return (
@@ -50,10 +52,35 @@ function findSecondH2Index(blocks: readonly ArticleBlock[]): number {
   });
 }
 
-export function PortableTextRenderer({
+function collectReferencedProductIds(
+  blocks: readonly ArticleBlock[],
+  featuredProductIds: readonly string[],
+): string[] {
+  const ids = new Set<string>(featuredProductIds);
+  for (const block of blocks) {
+    if (
+      block.type === 'affiliateCta' ||
+      block.type === 'affiliateButtonBlock' ||
+      block.type === 'productSpotlightBlock'
+    ) {
+      ids.add(block.productId);
+    } else if (block.type === 'specComparisonBlock') {
+      for (const id of block.productIds) {
+        ids.add(id);
+      }
+    }
+  }
+  return Array.from(ids);
+}
+
+export async function PortableTextRenderer({
   blocks,
   featuredProductIds,
 }: PortableTextRendererProps) {
+  const referencedIds = collectReferencedProductIds(blocks, featuredProductIds);
+  const resolvedProducts = await getAffiliateProductsByIds(referencedIds);
+  const validSet = new Set(resolvedProducts.map((product) => product.id));
+
   const hasManualCta = blocks.some(
     (block) =>
       block.type === 'affiliateCta' ||
@@ -69,7 +96,9 @@ export function PortableTextRenderer({
           return (
             <Fragment key={`h2-${index}`}>
               <h2>{block.text}</h2>
-              {index === autoCtaIndex && <InlineAffiliateCards productIds={featuredProductIds} />}
+              {index === autoCtaIndex && (
+                <InlineAffiliateCards productIds={featuredProductIds} validSet={validSet} />
+              )}
             </Fragment>
           );
         }
@@ -97,13 +126,14 @@ export function PortableTextRenderer({
             <InlineAffiliateCards
               key={`cta-${index}`}
               productIds={[block.productId]}
+              validSet={validSet}
               note={block.note}
             />
           );
         }
 
         if (block.type === 'specComparisonBlock') {
-          const validProductIds = getValidProductIds(block.productIds);
+          const validProductIds = filterValidIds(block.productIds, validSet);
           if (validProductIds.length < 2) return null;
 
           return (
@@ -117,7 +147,7 @@ export function PortableTextRenderer({
         }
 
         if (block.type === 'productSpotlightBlock') {
-          if (getAffiliateProduct(block.productId) === undefined) return null;
+          if (!validSet.has(block.productId)) return null;
 
           return (
             <div

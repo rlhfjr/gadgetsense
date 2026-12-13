@@ -1,7 +1,7 @@
 import { createHash, timingSafeEqual } from 'node:crypto';
-import { revalidatePath, revalidateTag } from 'next/cache';
 import { NextResponse } from 'next/server';
-import { CATEGORY_SLUGS, isGadgetCategory } from '@/data/categories';
+import { isGadgetCategory } from '@/data/categories';
+import { revalidatePublicContent } from '@/lib/revalidate';
 import type { GadgetCategory } from '@/types/gadget';
 
 const VALID_REVALIDATE_SLUG_REGEX = /^[a-z0-9][a-z0-9-_]{0,199}$/i;
@@ -151,31 +151,7 @@ export async function POST(request: Request) {
     directCategory,
   );
 
-  revalidateTag('articles', 'max');
-
-  if (slugs.length > 0) {
-    for (const slug of slugs) {
-      revalidateTag(`article:${slug}`, 'max');
-      revalidatePath(`/artikel/${slug}`);
-    }
-  } else {
-    revalidatePath('/artikel/[slug]', 'page');
-  }
-
-  if (categories.length > 0) {
-    for (const category of categories) {
-      revalidateTag(`category:${category}`, 'max');
-      revalidatePath(`/kategori/${category}`);
-    }
-  } else {
-    for (const catSlug of CATEGORY_SLUGS) {
-      revalidateTag(`category:${catSlug}`, 'max');
-      revalidatePath(`/kategori/${catSlug}`);
-    }
-  }
-
-  revalidatePath('/');
-  revalidatePath('/sitemap.xml');
+  revalidatePublicContent({ slugs, categories });
 
   return NextResponse.json({
     revalidated: true,

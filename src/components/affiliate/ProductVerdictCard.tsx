@@ -1,14 +1,18 @@
 import { AffiliateButton } from '@/components/affiliate/AffiliateButton';
-import { getAffiliateProduct, toAffiliateButtonData } from '@/data/affiliates';
+import { toAffiliateButtonData } from '@/data/affiliates';
 import { formatDate } from '@/lib/format';
+import { getAffiliateProductById } from '@/lib/products';
 
 interface ProductVerdictCardProps {
   productId: string;
   className?: string;
 }
 
-export function ProductVerdictCard({ productId, className = '' }: ProductVerdictCardProps) {
-  const product = getAffiliateProduct(productId);
+export async function ProductVerdictCard({
+  productId,
+  className = '',
+}: ProductVerdictCardProps) {
+  const product = await getAffiliateProductById(productId);
   if (!product) return null;
 
   const buttonData = toAffiliateButtonData(product);
