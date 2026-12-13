@@ -30,6 +30,8 @@ export type ArticleBlock =
   | { type: 'h3'; text: string }
   | { type: 'p'; text: string }
   | { type: 'ul'; items: readonly string[] }
+  | { type: 'image'; url: string; alt?: string }
+  | { type: 'customButton'; label: string; url: string; style: 'primary' | 'outline' }
   | { type: 'affiliateCta'; productId: string; note?: string }
   | { type: 'affiliateButtonBlock'; productId: string; note?: string }
   | { type: 'specComparisonBlock'; title?: string; productIds: readonly string[] }
@@ -41,6 +43,7 @@ export interface Article {
   articleType: ArticleType;
   category: GadgetCategory;
   excerpt: string;
+  coverImage?: string;
   featuredProductIds: readonly string[];
   publishedAt: string;
   updatedAt: string;
@@ -202,7 +205,7 @@ export const ARTICLES: readonly Article[] = [
 ];
 
 export const ARTICLE_COLUMNS =
-  'id, slug, title, article_type, category, excerpt, featured_product_ids, pros, cons, body, published_at, updated_at, is_published';
+  'id, slug, title, article_type, category, excerpt, cover_image, featured_product_ids, pros, cons, body, published_at, updated_at, is_published';
 
 interface ArticleRow {
   id?: unknown;
@@ -211,6 +214,7 @@ interface ArticleRow {
   article_type?: unknown;
   category?: unknown;
   excerpt?: unknown;
+  cover_image?: unknown;
   featured_product_ids?: unknown;
   published_at?: unknown;
   updated_at?: unknown;
@@ -237,6 +241,12 @@ export function blocksToMarkdownText(blocks: readonly ArticleBlock[]): string {
       sections.push(block.text);
     } else if (block.type === 'ul') {
       sections.push(block.items.map((item) => `- ${item}`).join('\n'));
+    } else if (block.type === 'image') {
+      sections.push(`![${block.alt ?? ''}](${block.url})`);
+    } else if (block.type === 'customButton') {
+      sections.push(`{{button:${block.label}|${block.url}|${block.style}}}`);
+    } else if (block.type === 'affiliateCta' || block.type === 'affiliateButtonBlock') {
+      sections.push(`{{product:${block.productId}}}`);
     }
   }
   return sections.join('\n\n');
@@ -284,7 +294,29 @@ function optionalText(value: unknown): string | undefined {
   return typeof value === 'string' ? value.trim() || undefined : undefined;
 }
 
-/** Mengubah body teks sederhana ("## ", "### ", "- ", paragraf) menjadi blok artikel. */
+export function normalizeSafeUrl(raw: unknown): string | undefined {
+  if (typeof raw !== 'string') return undefined;
+  const trimmed = raw.trim();
+  if (!trimmed) return undefined;
+  if (trimmed.startsWith('/') && !trimmed.startsWith('//')) {
+    return trimmed;
+  }
+  try {
+    const parsed = new URL(trimmed);
+    if (parsed.protocol === 'https:' || parsed.protocol === 'http:') {
+      return parsed.toString();
+    }
+  } catch {
+    return undefined;
+  }
+  return undefined;
+}
+
+const IMAGE_LINE_REGEX = /^!\[([^\]]*)\]\((\S+)\)$/;
+const PRODUCT_SHORTCODE_REGEX = /^\{\{product:([a-z0-9][a-z0-9_-]{0,120})\}\}$/i;
+const BUTTON_SHORTCODE_REGEX = /^\{\{button:([^|{}]+)\|([^|{}]+)(?:\|(primary|outline))?\}\}$/i;
+
+/** Mengubah body teks sederhana ("## ", "### ", "- ", gambar, shortcode) menjadi blok artikel. */
 export function parseTextBody(raw: string): ArticleBlock[] {
   const blocks: ArticleBlock[] = [];
   let listItems: string[] = [];
@@ -319,6 +351,35 @@ export function parseTextBody(raw: string): ArticleBlock[] {
     }
 
     flushList();
+
+    const imgMatch = line.match(IMAGE_LINE_REGEX);
+    if (imgMatch) {
+      const url = normalizeSafeUrl(imgMatch[2]);
+      flushParagraph();
+      if (url) {
+        blocks.push({ type: 'image', url, alt: imgMatch[1].trim() || undefined });
+      }
+      continue;
+    }
+
+    const productMatch = line.match(PRODUCT_SHORTCODE_REGEX);
+    if (productMatch) {
+      flushParagraph();
+      blocks.push({ type: 'affiliateButtonBlock', productId: productMatch[1].trim().toLowerCase() });
+      continue;
+    }
+
+    const buttonMatch = line.match(BUTTON_SHORTCODE_REGEX);
+    if (buttonMatch) {
+      const label = buttonMatch[1].trim();
+      const url = normalizeSafeUrl(buttonMatch[2]);
+      const style = buttonMatch[3]?.toLowerCase() === 'outline' ? 'outline' : 'primary';
+      flushParagraph();
+      if (label && url) {
+        blocks.push({ type: 'customButton', label, url, style });
+      }
+      continue;
+    }
 
     if (line.startsWith('### ')) {
       flushParagraph();
@@ -355,6 +416,16 @@ function normalizeBlock(item: unknown): ArticleBlock | undefined {
     case 'ul': {
       const items = normalizeStringArray(record.items);
       return items.length > 0 ? { type: 'ul', items } : undefined;
+    }
+    case 'image': {
+      const url = normalizeSafeUrl(record.url);
+      return url ? { type: 'image', url, alt: optionalText(record.alt) } : undefined;
+    }
+    case 'customButton': {
+      const label = optionalText(record.label);
+      const url = normalizeSafeUrl(record.url);
+      const style = record.style === 'outline' ? 'outline' : 'primary';
+      return label && url ? { type: 'customButton', label, url, style } : undefined;
     }
     case 'affiliateCta':
     case 'affiliateButtonBlock': {
@@ -430,6 +501,7 @@ function normalizeArticleRow(raw: unknown): Article | undefined {
   }
 
   const excerpt = typeof record.excerpt === 'string' ? record.excerpt.trim() : '';
+  const coverImage = normalizeSafeUrl(record.cover_image);
   const publishedAt = isValidDateString(record.published_at)
     ? record.published_at.trim()
     : DEFAULT_ARTICLE_DATE;
@@ -441,6 +513,7 @@ function normalizeArticleRow(raw: unknown): Article | undefined {
     articleType: record.article_type,
     category: record.category,
     excerpt,
+    coverImage,
     featuredProductIds: normalizeUniqueStringArray(record.featured_product_ids),
     publishedAt,
     updatedAt,

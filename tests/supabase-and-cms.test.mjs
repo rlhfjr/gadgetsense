@@ -276,6 +276,43 @@ describe('lib/cms', () => {
       { type: 'ul', items: ['Poin 1', 'Poin 2'] },
       { type: 'h3', text: 'Subbagian' },
     ]);
+
+    const parsedShortcodes = cms.parseTextBody(
+      [
+        '## Bagian Satu',
+        '',
+        '![Foto Produk](https://vllapkmwkmxqxoqdrgbe.supabase.co/storage/v1/object/public/article-images/a.webp)',
+        '',
+        '![XSS](javascript:alert(1))',
+        '',
+        '{{product:hp-samsung-galaxy-a56}}',
+        '',
+        '{{button:Beli Sekarang|https://shopee.co.id/|primary}}',
+        '',
+        '{{button:Lihat Detail|/kategori/hp|outline}}',
+      ].join('\n'),
+    );
+    assert.deepEqual(parsedShortcodes, [
+      { type: 'h2', text: 'Bagian Satu' },
+      {
+        type: 'image',
+        url: 'https://vllapkmwkmxqxoqdrgbe.supabase.co/storage/v1/object/public/article-images/a.webp',
+        alt: 'Foto Produk',
+      },
+      { type: 'affiliateButtonBlock', productId: 'hp-samsung-galaxy-a56' },
+      {
+        type: 'customButton',
+        label: 'Beli Sekarang',
+        url: 'https://shopee.co.id/',
+        style: 'primary',
+      },
+      {
+        type: 'customButton',
+        label: 'Lihat Detail',
+        url: '/kategori/hp',
+        style: 'outline',
+      },
+    ]);
   });
 
   it('getArticlesByCategory filters out mismatched categories returned from Supabase', async () => {

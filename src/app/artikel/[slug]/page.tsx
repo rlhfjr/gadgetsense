@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation';
 import { DisclosureBox } from '@/components/affiliate/DisclosureBox';
 import { ProductVerdictCard } from '@/components/affiliate/ProductVerdictCard';
 import { StickyMobileBar } from '@/components/affiliate/StickyMobileBar';
+import { ArticleImage } from '@/components/article/ArticleImage';
 import { PortableTextRenderer } from '@/components/article/PortableTextRenderer';
 import { SpecComparisonTable } from '@/components/comparison/SpecComparisonTable';
 import { CATEGORIES } from '@/data/categories';
@@ -71,6 +72,9 @@ export async function generateMetadata({
       publishedTime: article.publishedAt,
       modifiedTime: article.updatedAt,
       siteName: SITE_NAME,
+      ...(article.coverImage
+        ? { images: [{ url: article.coverImage, alt: article.title }] }
+        : {}),
     },
   };
 }
@@ -97,6 +101,7 @@ export default async function ArticlePage({ params }: PageProps<'/artikel/[slug]
     '@type': 'Article',
     headline: article.title,
     description: article.excerpt,
+    ...(article.coverImage ? { image: [article.coverImage] } : {}),
     datePublished: article.publishedAt,
     dateModified: article.updatedAt,
     articleSection: categoryMeta.label,
@@ -160,6 +165,17 @@ export default async function ArticlePage({ params }: PageProps<'/artikel/[slug]
             Diperbarui <time dateTime={article.updatedAt}>{formatDate(article.updatedAt)}</time>
           </p>
         </header>
+
+        {article.coverImage && (
+          <div className="relative mt-6 aspect-[16/9] overflow-hidden rounded-lg border border-neutral-200 bg-neutral-50">
+            <ArticleImage
+              src={article.coverImage}
+              alt={article.title}
+              sizes="(max-width: 768px) 100vw, 768px"
+              priority
+            />
+          </div>
+        )}
 
         {validProductIds.length > 0 && (
           <section aria-label="Ringkasan produk utama" className="mt-6">

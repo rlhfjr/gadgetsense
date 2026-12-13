@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { DisclosureBox } from '@/components/affiliate/DisclosureBox';
 import { ProductVerdictCard } from '@/components/affiliate/ProductVerdictCard';
+import { ArticleImage } from '@/components/article/ArticleImage';
 import { SpecComparisonTable } from '@/components/comparison/SpecComparisonTable';
 import { CATEGORIES, CATEGORY_SLUGS, isGadgetCategory } from '@/data/categories';
 import {
@@ -164,18 +165,32 @@ export default async function CategoryPage({
             {articles.map((article) => (
               <li
                 key={article.slug}
-                className="rounded-lg border border-neutral-200 bg-white p-4 transition-colors hover:border-neutral-400"
+                className="overflow-hidden rounded-lg border border-neutral-200 bg-white transition-colors hover:border-neutral-400"
               >
-                <p className="text-xs font-medium uppercase tracking-wide text-neutral-500">
-                  {ARTICLE_TYPE_LABEL[article.articleType]} ·{' '}
-                  <time dateTime={article.updatedAt}>{formatDate(article.updatedAt)}</time>
-                </p>
-                <h3 className="mt-1 text-base font-semibold leading-snug text-neutral-900">
-                  <Link href={`/artikel/${article.slug}`} className="hover:underline">
-                    {article.title}
+                {article.coverImage && (
+                  <Link
+                    href={`/artikel/${article.slug}`}
+                    className="relative block aspect-[16/9] w-full border-b border-neutral-200 bg-neutral-50"
+                  >
+                    <ArticleImage
+                      src={article.coverImage}
+                      alt={article.title}
+                      sizes="(max-width: 768px) 100vw, 50vw"
+                    />
                   </Link>
-                </h3>
-                <p className="mt-2 text-sm text-neutral-600">{article.excerpt}</p>
+                )}
+                <div className="p-4">
+                  <p className="text-xs font-medium uppercase tracking-wide text-neutral-500">
+                    {ARTICLE_TYPE_LABEL[article.articleType]} ·{' '}
+                    <time dateTime={article.updatedAt}>{formatDate(article.updatedAt)}</time>
+                  </p>
+                  <h3 className="mt-1 text-base font-semibold leading-snug text-neutral-900">
+                    <Link href={`/artikel/${article.slug}`} className="hover:underline">
+                      {article.title}
+                    </Link>
+                  </h3>
+                  <p className="mt-2 text-sm text-neutral-600">{article.excerpt}</p>
+                </div>
               </li>
             ))}
           </ul>

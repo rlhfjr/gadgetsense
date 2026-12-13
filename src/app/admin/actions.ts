@@ -9,7 +9,7 @@ import {
   isAllowedAdminEmail,
   setAdminSessionCookie,
 } from '@/lib/admin-auth';
-import { isValidArticleSlug, parseTextBody, type ArticleType } from '@/lib/cms';
+import { isValidArticleSlug, normalizeSafeUrl, parseTextBody, type ArticleType } from '@/lib/cms';
 import { revalidatePublicContent } from '@/lib/revalidate';
 import {
   createSupabaseReadClient,
@@ -34,12 +34,19 @@ export interface SaveArticleInput {
   articleType: ArticleType;
   category: GadgetCategory;
   excerpt: string;
+  coverImage: string;
   featuredProductIds: string[];
   pros: string[];
   cons: string[];
   bodyText: string;
   publishedAt: string;
   isPublished: boolean;
+}
+
+export interface UploadImageResult {
+  ok: boolean;
+  url?: string;
+  error?: string;
 }
 
 export interface SaveProductInput {
@@ -156,6 +163,7 @@ export async function saveArticleAction(input: SaveArticleInput): Promise<Mutati
     article_type: input.articleType,
     category: input.category,
     excerpt,
+    cover_image: normalizeSafeUrl(input.coverImage) ?? null,
     featured_product_ids: Array.from(new Set(cleanStringList(input.featuredProductIds))),
     pros: cleanStringList(input.pros),
     cons: cleanStringList(input.cons),
@@ -329,4 +337,55 @@ export async function deleteProductAction(params: {
   revalidatePublicContent({ categories: [params.category], productIds: [params.id] });
   revalidatePath('/admin');
   return { ok: true };
+}
+
+const ALLOWED_IMAGE_MIME: Record<string, string> = {
+  'image/jpeg': 'jpg',
+  'image/png': 'png',
+  'image/webp': 'webp',
+};
+const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
+
+export async function uploadArticleImageAction(formData: FormData): Promise<UploadImageResult> {
+  const auth = await requireAdminService();
+  if (!auth.ok) return { ok: false, error: auth.error };
+
+  const file = formData.get('file');
+  if (!(file instanceof File)) {
+    return { ok: false, error: 'File gambar tidak ditemukan.' };
+  }
+
+  const ext = ALLOWED_IMAGE_MIME[file.type];
+  if (!ext) {
+    return { ok: false, error: 'Format gambar harus JPG, PNG, atau WebP.' };
+  }
+
+  if (file.size === 0 || file.size > MAX_IMAGE_BYTES) {
+    return { ok: false, error: 'Ukuran gambar maksimal 5MB.' };
+  }
+
+  const folder = new Date().toISOString().slice(0, 7);
+  const safeBaseName = file.name
+    .replace(/\.[^.]+$/, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9-]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 48);
+  const fileName = `${Date.now()}-${safeBaseName || 'image'}.${ext}`;
+  const objectPath = `${folder}/${fileName}`;
+
+  const buffer = Buffer.from(await file.arrayBuffer());
+  const { error } = await auth.service.storage
+    .from('article-images')
+    .upload(objectPath, buffer, {
+      contentType: file.type,
+      upsert: false,
+    });
+
+  if (error) {
+    return { ok: false, error: `Gagal mengunggah gambar: ${error.message}` };
+  }
+
+  const { data } = auth.service.storage.from('article-images').getPublicUrl(objectPath);
+  return { ok: true, url: data.publicUrl };
 }

@@ -12,6 +12,7 @@ create table if not exists public.articles (
   category             text not null
                          check (category in ('hp', 'tablet', 'laptop')),
   excerpt              text not null default '',
+  cover_image          text,
   featured_product_ids text[] not null default '{}',
   pros                 text[] not null default '{}',
   cons                 text[] not null default '{}',
@@ -21,6 +22,9 @@ create table if not exists public.articles (
   updated_at           timestamptz not null default now(),
   is_published         boolean not null default false
 );
+
+alter table public.articles
+  add column if not exists cover_image text;
 
 create index if not exists articles_published_idx
   on public.articles (is_published, published_at desc);
@@ -97,6 +101,49 @@ create policy "Publik dapat membaca produk aktif"
 
 grant select on public.articles to anon, authenticated;
 grant select on public.affiliate_products to anon, authenticated;
+
+-- 4b. Supabase Storage bucket untuk gambar artikel -------------------------
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values (
+  'article-images',
+  'article-images',
+  true,
+  5242880,
+  array['image/jpeg', 'image/png', 'image/webp']
+)
+on conflict (id) do update
+  set public = true,
+      file_size_limit = 5242880,
+      allowed_mime_types = array['image/jpeg', 'image/png', 'image/webp'];
+
+drop policy if exists "Publik dapat melihat gambar artikel" on storage.objects;
+create policy "Publik dapat melihat gambar artikel"
+  on storage.objects
+  for select
+  to public
+  using (bucket_id = 'article-images');
+
+drop policy if exists "Admin dapat mengunggah gambar artikel" on storage.objects;
+create policy "Admin dapat mengunggah gambar artikel"
+  on storage.objects
+  for insert
+  to authenticated
+  with check (bucket_id = 'article-images');
+
+drop policy if exists "Admin dapat memperbarui gambar artikel" on storage.objects;
+create policy "Admin dapat memperbarui gambar artikel"
+  on storage.objects
+  for update
+  to authenticated
+  using (bucket_id = 'article-images')
+  with check (bucket_id = 'article-images');
+
+drop policy if exists "Admin dapat menghapus gambar artikel" on storage.objects;
+create policy "Admin dapat menghapus gambar artikel"
+  on storage.objects
+  for delete
+  to authenticated
+  using (bucket_id = 'article-images');
 
 -- 5. Seed produk affiliate awal (dari src/data/affiliates.ts) ----------------
 insert into public.affiliate_products

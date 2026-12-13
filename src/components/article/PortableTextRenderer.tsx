@@ -1,4 +1,5 @@
 import { Fragment } from 'react';
+import { ExternalLink } from 'lucide-react';
 import { ProductVerdictCard } from '@/components/affiliate/ProductVerdictCard';
 import { SpecComparisonTable } from '@/components/comparison/SpecComparisonTable';
 import type { ArticleBlock } from '@/lib/cms';
@@ -118,6 +119,49 @@ export async function PortableTextRenderer({
                 <li key={`li-${index}-${itemIdx}`}>{item}</li>
               ))}
             </ul>
+          );
+        }
+
+        if (block.type === 'image') {
+          return (
+            <figure key={`img-${index}`} className="not-prose my-6">
+              <div className="overflow-hidden rounded-lg border border-neutral-200 bg-neutral-50">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={block.url}
+                  alt={block.alt ?? ''}
+                  loading="lazy"
+                  className="max-h-[480px] w-full object-cover"
+                />
+              </div>
+              {block.alt && (
+                <figcaption className="mt-2 text-center text-xs text-neutral-500">
+                  {block.alt}
+                </figcaption>
+              )}
+            </figure>
+          );
+        }
+
+        if (block.type === 'customButton') {
+          const isExternal = /^https?:\/\//i.test(block.url);
+          const styleClass =
+            block.style === 'outline'
+              ? 'border border-neutral-300 bg-white text-neutral-900 hover:border-neutral-900'
+              : 'bg-neutral-900 text-white hover:bg-neutral-800';
+
+          return (
+            <div key={`btn-${index}`} className="not-prose my-5">
+              <a
+                href={block.url}
+                target={isExternal ? '_blank' : undefined}
+                rel={isExternal ? 'noopener noreferrer nofollow' : undefined}
+                className={`inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-md px-5 text-sm font-semibold transition-colors sm:w-auto ${styleClass}`}
+              >
+                <span>{block.label}</span>
+                {isExternal && <ExternalLink className="size-4 shrink-0" aria-hidden="true" />}
+              </a>
+            </div>
           );
         }
 
