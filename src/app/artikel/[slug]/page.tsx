@@ -8,6 +8,7 @@ import { PortableTextRenderer } from '@/components/article/PortableTextRenderer'
 import { SpecComparisonTable } from '@/components/comparison/SpecComparisonTable';
 import { CATEGORIES } from '@/data/categories';
 import {
+  ARTICLES,
   ARTICLE_TYPE_LABEL,
   getAllArticles,
   getArticleBySlug,
@@ -18,7 +19,15 @@ import { SITE_NAME, getSiteUrl } from '@/lib/site';
 
 export async function generateStaticParams() {
   const articles = await getAllArticles();
-  return articles.map((article) => ({ slug: article.slug }));
+  if (articles.length > 0) {
+    return articles.map((article) => ({ slug: article.slug }));
+  }
+
+  if (ARTICLES.length > 0) {
+    return ARTICLES.map((article) => ({ slug: article.slug }));
+  }
+
+  return [{ slug: 'contoh-artikel' }];
 }
 
 export async function generateMetadata({
