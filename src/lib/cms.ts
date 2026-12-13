@@ -1,11 +1,6 @@
 import { cacheTag } from 'next/cache';
 import { isGadgetCategory } from '@/data/categories';
-import { fetchSanityResult } from '@/sanity/client';
-import {
-  ALL_ARTICLES_QUERY,
-  ARTICLES_BY_CATEGORY_QUERY,
-  ARTICLE_BY_SLUG_QUERY,
-} from '@/sanity/queries';
+import { runSupabaseQuery } from '@/lib/supabase';
 import type { GadgetCategory } from '@/types/gadget';
 
 export const ARTICLE_PLACEHOLDER_SLUG = '__placeholder__';
@@ -114,7 +109,7 @@ export const ARTICLES: readonly Article[] = [
       },
       {
         type: 'p',
-        text: 'Daya tahan baterai 5.000 mAh mudah menembus satu hari penuh pemakaian aktif. Jika kamu mencari HP kelas Rp5 jutaan yang minim kompromi untuk pemakaian 3–4 tahun ke depan, Galaxy A56 5G layak masuk daftar utama.',
+        text: 'Daya tahan baterai 5.000 mAh mudah menembus satu hari penuh pemakaian aktif. Jika kamu mencari HP kelas Rp5 jutaan yang minim kompromi untuk pemakaian 3â€“4 tahun ke depan, Galaxy A56 5G layak masuk daftar utama.',
       },
     ],
   },
@@ -124,7 +119,7 @@ export const ARTICLES: readonly Article[] = [
     articleType: 'comparison',
     category: 'tablet',
     excerpt:
-      'Membandingkan dua tablet Android populer untuk baca dokumen, rapat daring, dan catatan harian di rentang Rp3–5 jutaan.',
+      'Membandingkan dua tablet Android populer untuk baca dokumen, rapat daring, dan catatan harian di rentang Rp3â€“5 jutaan.',
     featuredProductIds: ['tablet-xiaomi-pad-7', 'tablet-samsung-tab-a9-plus'],
     publishedAt: '2026-12-06',
     updatedAt: '2026-12-09',
@@ -205,21 +200,25 @@ export const ARTICLES: readonly Article[] = [
       },
       {
         type: 'p',
-        text: 'Baterai 75 Wh mampu bertahan sekitar 8–9 jam untuk kerja dokumen dan peramban web. Di harga Rp11 jutaan, Vivobook 14 OLED cocok untuk mahasiswa maupun pekerja hybrid.',
+        text: 'Baterai 75 Wh mampu bertahan sekitar 8â€“9 jam untuk kerja dokumen dan peramban web. Di harga Rp11 jutaan, Vivobook 14 OLED cocok untuk mahasiswa maupun pekerja hybrid.',
       },
     ],
   },
 ];
 
-interface SanityRawArticle {
+/** Kolom tabel `public.articles` di Supabase (lihat supabase/schema.sql). */
+const ARTICLE_COLUMNS =
+  'slug, title, article_type, category, excerpt, featured_product_ids, pros, cons, body, published_at, updated_at';
+
+interface ArticleRow {
   slug?: unknown;
   title?: unknown;
-  articleType?: unknown;
+  article_type?: unknown;
   category?: unknown;
   excerpt?: unknown;
-  featuredProductIds?: unknown;
-  publishedAt?: unknown;
-  updatedAt?: unknown;
+  featured_product_ids?: unknown;
+  published_at?: unknown;
+  updated_at?: unknown;
   pros?: unknown;
   cons?: unknown;
   body?: unknown;
@@ -263,115 +262,139 @@ function normalizeUniqueStringArray(raw: unknown): string[] {
   return Array.from(new Set(normalizeStringArray(raw)));
 }
 
-function extractBlockText(block: unknown): string {
-  if (!block || typeof block !== 'object' || Array.isArray(block)) {
-    return '';
-  }
-
-  const children = (block as { children?: unknown }).children;
-  if (!Array.isArray(children)) {
-    return '';
-  }
-
-  return children
-    .map((child) => {
-      if (!child || typeof child !== 'object' || Array.isArray(child)) {
-        return '';
-      }
-      const text = (child as { text?: unknown }).text;
-      return typeof text === 'string' ? text : '';
-    })
-    .join('')
-    .trim();
+function optionalText(value: unknown): string | undefined {
+  return typeof value === 'string' ? value.trim() || undefined : undefined;
 }
 
-function normalizeSanityBody(rawBody: unknown): ArticleBlock[] {
-  if (!Array.isArray(rawBody)) {
-    return [];
-  }
-
+/** Mengubah body teks sederhana ("## ", "### ", "- ", paragraf) menjadi blok artikel. */
+function parseTextBody(raw: string): ArticleBlock[] {
   const blocks: ArticleBlock[] = [];
-  let pendingListItems: string[] = [];
+  let listItems: string[] = [];
+  let paragraph: string[] = [];
 
   const flushList = () => {
-    if (pendingListItems.length > 0) {
-      blocks.push({ type: 'ul', items: pendingListItems });
-      pendingListItems = [];
+    if (listItems.length > 0) {
+      blocks.push({ type: 'ul', items: listItems });
+      listItems = [];
+    }
+  };
+  const flushParagraph = () => {
+    if (paragraph.length > 0) {
+      blocks.push({ type: 'p', text: paragraph.join(' ') });
+      paragraph = [];
     }
   };
 
-  for (const item of rawBody) {
-    if (!item || typeof item !== 'object' || Array.isArray(item)) {
+  for (const rawLine of raw.split(/\r?\n/)) {
+    const line = rawLine.trim();
+    if (!line) {
+      flushParagraph();
+      flushList();
       continue;
     }
 
-    const record = item as Record<string, unknown>;
-
-    if (record._type === 'block') {
-      const text = extractBlockText(record);
-      if (!text) continue;
-
-      if (record.listItem === 'bullet') {
-        pendingListItems.push(text);
-        continue;
-      }
-
-      flushList();
-
-      if (record.style === 'h2') {
-        blocks.push({ type: 'h2', text });
-      } else if (record.style === 'h3') {
-        blocks.push({ type: 'h3', text });
-      } else {
-        blocks.push({ type: 'p', text });
-      }
+    if (/^[-*]\s+/.test(line)) {
+      flushParagraph();
+      const item = line.replace(/^[-*]\s+/, '').trim();
+      if (item) listItems.push(item);
       continue;
     }
 
     flushList();
 
-    if (record._type === 'affiliateButtonBlock') {
-      const productId = typeof record.productId === 'string' ? record.productId.trim() : '';
-      if (productId) {
-        blocks.push({
-          type: 'affiliateButtonBlock',
-          productId,
-          note: typeof record.note === 'string' ? record.note.trim() || undefined : undefined,
-        });
-      }
-    } else if (record._type === 'specComparisonBlock') {
-      const productIds = normalizeUniqueStringArray(record.productIds);
-      if (productIds.length > 0) {
-        blocks.push({
-          type: 'specComparisonBlock',
-          title: typeof record.title === 'string' ? record.title.trim() || undefined : undefined,
-          productIds,
-        });
-      }
-    } else if (record._type === 'productSpotlightBlock') {
-      const productId = typeof record.productId === 'string' ? record.productId.trim() : '';
-      if (productId) {
-        blocks.push({
-          type: 'productSpotlightBlock',
-          productId,
-          badge: typeof record.badge === 'string' ? record.badge.trim() || undefined : undefined,
-          summary:
-            typeof record.summary === 'string' ? record.summary.trim() || undefined : undefined,
-        });
-      }
+    if (line.startsWith('### ')) {
+      flushParagraph();
+      const text = line.slice(4).trim();
+      if (text) blocks.push({ type: 'h3', text });
+    } else if (line.startsWith('## ')) {
+      flushParagraph();
+      const text = line.slice(3).trim();
+      if (text) blocks.push({ type: 'h2', text });
+    } else {
+      paragraph.push(line);
     }
   }
 
+  flushParagraph();
   flushList();
   return blocks;
 }
 
-function normalizeSanityArticle(raw: unknown): Article | undefined {
+function normalizeBlock(item: unknown): ArticleBlock | undefined {
+  if (!item || typeof item !== 'object' || Array.isArray(item)) {
+    return undefined;
+  }
+
+  const record = item as Record<string, unknown>;
+
+  switch (record.type) {
+    case 'h2':
+    case 'h3':
+    case 'p': {
+      const text = typeof record.text === 'string' ? record.text.trim() : '';
+      return text ? { type: record.type, text } : undefined;
+    }
+    case 'ul': {
+      const items = normalizeStringArray(record.items);
+      return items.length > 0 ? { type: 'ul', items } : undefined;
+    }
+    case 'affiliateCta':
+    case 'affiliateButtonBlock': {
+      const productId = typeof record.productId === 'string' ? record.productId.trim() : '';
+      return productId
+        ? { type: 'affiliateButtonBlock', productId, note: optionalText(record.note) }
+        : undefined;
+    }
+    case 'specComparisonBlock': {
+      const productIds = normalizeUniqueStringArray(record.productIds);
+      return productIds.length > 0
+        ? { type: 'specComparisonBlock', title: optionalText(record.title), productIds }
+        : undefined;
+    }
+    case 'productSpotlightBlock': {
+      const productId = typeof record.productId === 'string' ? record.productId.trim() : '';
+      return productId
+        ? {
+            type: 'productSpotlightBlock',
+            productId,
+            badge: optionalText(record.badge),
+            summary: optionalText(record.summary),
+          }
+        : undefined;
+    }
+    default:
+      return undefined;
+  }
+}
+
+function normalizeBody(rawBody: unknown): ArticleBlock[] {
+  if (typeof rawBody === 'string') {
+    const trimmed = rawBody.trim();
+    if (trimmed.startsWith('[')) {
+      try {
+        return normalizeBody(JSON.parse(trimmed));
+      } catch {
+        return parseTextBody(trimmed);
+      }
+    }
+    return parseTextBody(trimmed);
+  }
+
+  if (!Array.isArray(rawBody)) {
+    return [];
+  }
+
+  return rawBody
+    .map((item) => normalizeBlock(item))
+    .filter((block): block is ArticleBlock => Boolean(block));
+}
+
+function normalizeArticleRow(raw: unknown): Article | undefined {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
     return undefined;
   }
 
-  const record = raw as SanityRawArticle;
+  const record = raw as ArticleRow;
   if (typeof record.slug !== 'string' || typeof record.title !== 'string') {
     return undefined;
   }
@@ -383,48 +406,57 @@ function normalizeSanityArticle(raw: unknown): Article | undefined {
     !isValidArticleSlug(slug) ||
     typeof record.category !== 'string' ||
     !isGadgetCategory(record.category) ||
-    !isArticleType(record.articleType)
+    !isArticleType(record.article_type)
   ) {
     return undefined;
   }
 
   const excerpt = typeof record.excerpt === 'string' ? record.excerpt.trim() : '';
-  const publishedAt = isValidDateString(record.publishedAt)
-    ? record.publishedAt.trim()
+  const publishedAt = isValidDateString(record.published_at)
+    ? record.published_at.trim()
     : DEFAULT_ARTICLE_DATE;
-  const updatedAt = isValidDateString(record.updatedAt) ? record.updatedAt.trim() : publishedAt;
+  const updatedAt = isValidDateString(record.updated_at) ? record.updated_at.trim() : publishedAt;
 
   return {
     slug,
     title,
-    articleType: record.articleType,
+    articleType: record.article_type,
     category: record.category,
     excerpt,
-    featuredProductIds: normalizeUniqueStringArray(record.featuredProductIds),
+    featuredProductIds: normalizeUniqueStringArray(record.featured_product_ids),
     publishedAt,
     updatedAt,
     pros: normalizeStringArray(record.pros),
     cons: normalizeStringArray(record.cons),
-    body: normalizeSanityBody(record.body),
+    body: normalizeBody(record.body),
   };
+}
+
+function normalizeArticleRows(rows: unknown): Article[] {
+  if (!Array.isArray(rows)) {
+    return [];
+  }
+  return rows
+    .map((row) => normalizeArticleRow(row))
+    .filter((article): article is Article => Boolean(article));
 }
 
 export async function getAllArticles(): Promise<readonly Article[]> {
   'use cache';
   cacheTag('articles');
 
-  const res = await fetchSanityResult<readonly SanityRawArticle[]>(ALL_ARTICLES_QUERY);
+  const res = await runSupabaseQuery<unknown[]>((client) =>
+    client
+      .from('articles')
+      .select(ARTICLE_COLUMNS)
+      .eq('is_published', true)
+      .order('published_at', { ascending: false }),
+  );
   if (!res.ok) {
     return ARTICLES;
   }
 
-  if (!Array.isArray(res.data)) {
-    return [];
-  }
-
-  return res.data
-    .map((item) => normalizeSanityArticle(item))
-    .filter((item): item is Article => Boolean(item));
+  return normalizeArticleRows(res.data);
 }
 
 export async function getArticleBySlug(slug: string): Promise<Article | undefined> {
@@ -442,41 +474,38 @@ export async function getArticleBySlug(slug: string): Promise<Article | undefine
     cacheTag('articles');
   }
 
-  const res = await fetchSanityResult<SanityRawArticle>(ARTICLE_BY_SLUG_QUERY, {
-    slug: cleanSlug,
-  });
+  const res = await runSupabaseQuery<unknown[]>((client) =>
+    client
+      .from('articles')
+      .select(ARTICLE_COLUMNS)
+      .eq('slug', cleanSlug)
+      .eq('is_published', true)
+      .limit(1),
+  );
   if (!res.ok) {
     return ARTICLES.find((article) => article.slug === cleanSlug);
   }
 
-  if (!res.data || typeof res.data !== 'object' || Array.isArray(res.data)) {
-    return undefined;
-  }
-
-  return normalizeSanityArticle(res.data);
+  return normalizeArticleRows(res.data).find((article) => article.slug === cleanSlug);
 }
 
 export async function getArticlesByCategory(category: GadgetCategory): Promise<Article[]> {
   'use cache';
   cacheTag('articles', `category:${category}`);
 
-  const res = await fetchSanityResult<readonly SanityRawArticle[]>(
-    ARTICLES_BY_CATEGORY_QUERY,
-    { category },
+  const res = await runSupabaseQuery<unknown[]>((client) =>
+    client
+      .from('articles')
+      .select(ARTICLE_COLUMNS)
+      .eq('is_published', true)
+      .eq('category', category)
+      .order('published_at', { ascending: false }),
   );
-
   if (!res.ok) {
     return ARTICLES.filter((article) => article.category === category);
   }
 
-  if (!Array.isArray(res.data)) {
-    return [];
-  }
-
-  return res.data
-    .map((item) => normalizeSanityArticle(item))
-    .filter((item): item is Article => Boolean(item))
-    .filter((article) => article.category === category);
+  return normalizeArticleRows(res.data).filter((article) => article.category === category);
 }
 
 export async function getRelatedArticles(current: Article, limit = 2): Promise<Article[]> {

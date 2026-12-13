@@ -109,24 +109,19 @@ async function startNextServer(port, env) {
   return { baseUrl, stop };
 }
 
-function createMockSanityServer() {
-  const receivedQueries = [];
+function createMockSupabaseServer() {
+  const receivedPaths = [];
 
   const server = http.createServer((req, res) => {
     const reqUrl = new URL(req.url ?? '/', 'http://127.0.0.1');
-    const query = reqUrl.searchParams.get('query') ?? '';
-    receivedQueries.push(query);
+    receivedPaths.push(`${reqUrl.pathname}${reqUrl.search}`);
 
     res.writeHead(200, { 'Content-Type': 'application/json' });
-    if (query.includes('[0]')) {
-      res.end(JSON.stringify({ result: null }));
-    } else {
-      res.end(JSON.stringify({ result: [] }));
-    }
+    res.end(JSON.stringify([]));
   });
 
   return {
-    receivedQueries,
+    receivedPaths,
     start: () =>
       new Promise((resolve, reject) => {
         server.on('error', reject);
@@ -150,46 +145,14 @@ describe('Next.js production build & runtime smoke tests', { timeout: 180_000 },
     fs.rmSync(tempDir, { recursive: true, force: true });
   });
 
-  it('builds and runs cleanly when Sanity CMS returns [] (empty-CMS state, verifying R1)', async () => {
-    const mockSanity = createMockSanityServer();
-    const mockOrigin = await mockSanity.start();
-    const proxyScriptPath = path.join(tempDir, 'sanity-fetch-proxy.cjs');
-
-    fs.writeFileSync(
-      proxyScriptPath,
-      [
-        "const targetOrigin = process.env.MOCK_SANITY_ORIGIN;",
-        "const projectId = process.env.NEXT_PUBLIC_SANITY_PROJECT_ID;",
-        "if (targetOrigin && projectId) {",
-        "  const expectedHost = `${projectId}.api.sanity.io`;",
-        "  const origFetch = globalThis.fetch;",
-        "  globalThis.fetch = function patchedFetch(input, init) {",
-        "    const rawUrl = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;",
-        "    const parsed = new URL(rawUrl);",
-        "    if (parsed.hostname === expectedHost) {",
-        "      const redirected = new URL(parsed.pathname + parsed.search, targetOrigin);",
-        "      return origFetch(redirected.toString(), init);",
-        "    }",
-        "    return origFetch(input, init);",
-        "  };",
-        "}",
-      ].join('\n'),
-      'utf8',
-    );
-
-    const requireFlag = proxyScriptPath.includes(' ')
-      ? `--require="${proxyScriptPath}"`
-      : `--require=${proxyScriptPath}`;
+  it('builds and runs cleanly when Supabase returns [] (empty-CMS state)', async () => {
+    const mockSupabase = createMockSupabaseServer();
+    const mockOrigin = await mockSupabase.start();
 
     const env = {
       ...process.env,
-      NEXT_PUBLIC_SANITY_PROJECT_ID: 'mockempty',
-      NEXT_PUBLIC_SANITY_DATASET: 'production',
-      NEXT_PUBLIC_SANITY_API_VERSION: '2025-01-01',
-      MOCK_SANITY_ORIGIN: mockOrigin,
-      NODE_OPTIONS: process.env.NODE_OPTIONS
-        ? `${process.env.NODE_OPTIONS} ${requireFlag}`
-        : requireFlag,
+      NEXT_PUBLIC_SUPABASE_URL: mockOrigin,
+      NEXT_PUBLIC_SUPABASE_ANON_KEY: 'anon_key_for_build_smoke_test_1234567890',
     };
 
     try {
@@ -200,8 +163,8 @@ describe('Next.js production build & runtime smoke tests', { timeout: 180_000 },
         `Empty-CMS next build failed:\n${buildRes.stdout}\n${buildRes.stderr}`,
       );
       assert.ok(
-        mockSanity.receivedQueries.some((q) => q.includes('defined(slug.current)')),
-        'Expected next build to query ALL_ARTICLES_QUERY against mock Sanity server',
+        mockSupabase.receivedPaths.some((p) => p.includes('/rest/v1/articles')),
+        'Expected next build to query /rest/v1/articles against mock Supabase server',
       );
 
       const appPort = await getFreePort();
@@ -220,26 +183,23 @@ describe('Next.js production build & runtime smoke tests', { timeout: 180_000 },
         assert.equal(missingDemoHtml.includes('Exynos 1580'), false);
         assert.ok(
           missingDemoHtml.includes('noindex') || missingDemoRes.status === 404,
-          'Expected not-found UI / noindex when Sanity returns null',
+          'Expected not-found UI / noindex when Supabase returns []',
         );
       } finally {
         await server.stop();
       }
     } finally {
-      await mockSanity.close();
+      await mockSupabase.close();
     }
   });
 
-  it('builds and serves all routes cleanly in populated fallback mode (unset Sanity env)', async () => {
+  it('builds and serves all routes cleanly in populated fallback mode (unset Supabase env)', async () => {
     const env = {
       ...process.env,
       REVALIDATE_SECRET: 'test-revalidate-secret',
     };
-    delete env.NEXT_PUBLIC_SANITY_PROJECT_ID;
-    delete env.NEXT_PUBLIC_SANITY_DATASET;
-    delete env.NEXT_PUBLIC_SANITY_API_VERSION;
-    delete env.MOCK_SANITY_ORIGIN;
-    delete env.NODE_OPTIONS;
+    delete env.NEXT_PUBLIC_SUPABASE_URL;
+    delete env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 
     const buildRes = await runProcess(process.execPath, [NEXT_BIN, 'build'], env);
     assert.equal(

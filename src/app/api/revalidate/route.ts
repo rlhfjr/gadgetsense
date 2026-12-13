@@ -2,6 +2,7 @@ import { createHash, timingSafeEqual } from 'node:crypto';
 import { revalidatePath, revalidateTag } from 'next/cache';
 import { NextResponse } from 'next/server';
 import { CATEGORY_SLUGS, isGadgetCategory } from '@/data/categories';
+import type { GadgetCategory } from '@/types/gadget';
 
 const VALID_REVALIDATE_SLUG_REGEX = /^[a-z0-9][a-z0-9-_]{0,199}$/i;
 
@@ -59,6 +60,44 @@ function parseSlug(
   return { ok: true, slug: trimmed };
 }
 
+function isPlainObject(value: unknown): value is Record<string, unknown> {
+  return value !== null && typeof value === 'object' && !Array.isArray(value);
+}
+
+function extractTargetsFromRecords(
+  payload: Record<string, unknown>,
+  directSlug: string | undefined,
+  directCategory: string | undefined,
+): { slugs: string[]; categories: GadgetCategory[] } {
+  const slugs = new Set<string>();
+  const categories = new Set<GadgetCategory>();
+
+  if (directSlug) slugs.add(directSlug);
+  if (directCategory && isGadgetCategory(directCategory)) categories.add(directCategory);
+
+  for (const key of ['record', 'old_record'] as const) {
+    const record = payload[key];
+    if (!isPlainObject(record)) continue;
+
+    const parsedRecordSlug = parseSlug(record.slug);
+    if (parsedRecordSlug.ok && parsedRecordSlug.slug) {
+      slugs.add(parsedRecordSlug.slug);
+    }
+
+    if (typeof record.category === 'string') {
+      const cat = record.category.trim();
+      if (isGadgetCategory(cat)) {
+        categories.add(cat);
+      }
+    }
+  }
+
+  return {
+    slugs: Array.from(slugs),
+    categories: Array.from(categories),
+  };
+}
+
 export async function POST(request: Request) {
   const configuredSecret = process.env.REVALIDATE_SECRET?.trim();
   if (!configuredSecret) {
@@ -83,42 +122,51 @@ export async function POST(request: Request) {
     return NextResponse.json({ message: 'Payload JSON tidak valid.' }, { status: 400 });
   }
 
-  if (rawPayload === null || typeof rawPayload !== 'object' || Array.isArray(rawPayload)) {
+  if (!isPlainObject(rawPayload)) {
     return NextResponse.json({ message: 'Payload JSON harus berupa objek.' }, { status: 400 });
   }
 
-  const payload = rawPayload as Record<string, unknown>;
-
-  const parsedSlug = parseSlug(payload.slug);
+  const parsedSlug = parseSlug(rawPayload.slug);
   if (!parsedSlug.ok) {
     return NextResponse.json({ message: 'Slug tidak valid.' }, { status: 400 });
   }
 
   if (
-    payload.category !== undefined &&
-    payload.category !== null &&
-    typeof payload.category !== 'string'
+    rawPayload.category !== undefined &&
+    rawPayload.category !== null &&
+    typeof rawPayload.category !== 'string'
   ) {
     return NextResponse.json({ message: 'Kategori tidak valid.' }, { status: 400 });
   }
 
-  const slug = parsedSlug.slug;
-  const trimmedCategory =
-    typeof payload.category === 'string' ? payload.category.trim() : undefined;
-  const category = trimmedCategory || undefined;
+  const directSlug = parsedSlug.slug;
+  const directCategory =
+    typeof rawPayload.category === 'string'
+      ? rawPayload.category.trim() || undefined
+      : undefined;
+
+  const { slugs, categories } = extractTargetsFromRecords(
+    rawPayload,
+    directSlug,
+    directCategory,
+  );
 
   revalidateTag('articles', 'max');
 
-  if (slug) {
-    revalidateTag(`article:${slug}`, 'max');
-    revalidatePath(`/artikel/${slug}`);
+  if (slugs.length > 0) {
+    for (const slug of slugs) {
+      revalidateTag(`article:${slug}`, 'max');
+      revalidatePath(`/artikel/${slug}`);
+    }
   } else {
     revalidatePath('/artikel/[slug]', 'page');
   }
 
-  if (category && isGadgetCategory(category)) {
-    revalidateTag(`category:${category}`, 'max');
-    revalidatePath(`/kategori/${category}`);
+  if (categories.length > 0) {
+    for (const category of categories) {
+      revalidateTag(`category:${category}`, 'max');
+      revalidatePath(`/kategori/${category}`);
+    }
   } else {
     for (const catSlug of CATEGORY_SLUGS) {
       revalidateTag(`category:${catSlug}`, 'max');
@@ -131,8 +179,8 @@ export async function POST(request: Request) {
 
   return NextResponse.json({
     revalidated: true,
-    slug: slug ?? null,
-    category: category ?? null,
+    slug: slugs[0] ?? null,
+    category: categories[0] ?? directCategory ?? null,
     revalidatedAt: new Date().toISOString(),
   });
 }

@@ -15,10 +15,13 @@ const revalidateRoute = loader.load('app/api/revalidate/route');
 const articlePageMod = loader.load('app/artikel/[slug]/page');
 const sitemapMod = loader.load('app/sitemap');
 
+const VALID_TEST_URL = 'https://mockproj.supabase.co';
+const VALID_TEST_KEY = 'anon_key_for_unit_tests_1234567890';
+
 const originalFetch = globalThis.fetch;
 const savedEnv = {
-  NEXT_PUBLIC_SANITY_PROJECT_ID: process.env.NEXT_PUBLIC_SANITY_PROJECT_ID,
-  NEXT_PUBLIC_SANITY_DATASET: process.env.NEXT_PUBLIC_SANITY_DATASET,
+  NEXT_PUBLIC_SUPABASE_URL: process.env.NEXT_PUBLIC_SUPABASE_URL,
+  NEXT_PUBLIC_SUPABASE_ANON_KEY: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY,
   REVALIDATE_SECRET: process.env.REVALIDATE_SECRET,
   NEXT_PUBLIC_SITE_URL: process.env.NEXT_PUBLIC_SITE_URL,
 };
@@ -292,13 +295,40 @@ describe('POST /api/revalidate', () => {
       ['/', undefined],
       ['/sitemap.xml', undefined],
     ]);
+
+    nextStubs.reset();
+
+    // Supabase Database Webhook payload (INSERT / UPDATE / DELETE)
+    const webhookRes = await revalidateRoute.POST(
+      new Request('http://localhost/api/revalidate', {
+        method: 'POST',
+        headers: {
+          'x-revalidate-secret': 'top-secret-123',
+          'content-type': 'application/json',
+        },
+        body: JSON.stringify({
+          type: 'UPDATE',
+          table: 'articles',
+          schema: 'public',
+          record: { slug: 'artikel-baru', category: 'laptop' },
+          old_record: { slug: 'artikel-baru', category: 'tablet' },
+        }),
+      }),
+    );
+    assert.equal(webhookRes.status, 200);
+    assert.deepEqual(nextStubs.revalidateTagCalls, [
+      ['articles', 'max'],
+      ['article:artikel-baru', 'max'],
+      ['category:laptop', 'max'],
+      ['category:tablet', 'max'],
+    ]);
   });
 });
 
 describe('/artikel/[slug] page & sitemap contracts', () => {
   beforeEach(() => {
-    delete process.env.NEXT_PUBLIC_SANITY_PROJECT_ID;
-    delete process.env.NEXT_PUBLIC_SANITY_DATASET;
+    delete process.env.NEXT_PUBLIC_SUPABASE_URL;
+    delete process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
     delete process.env.NEXT_PUBLIC_SITE_URL;
     globalThis.fetch = originalFetch;
     nextStubs.reset();
@@ -314,30 +344,30 @@ describe('/artikel/[slug] page & sitemap contracts', () => {
     assert.equal(populatedParams.length, 3);
     assert.ok(populatedParams.some((p) => p.slug === 'ulasan-samsung-galaxy-a56-5g'));
 
-    process.env.NEXT_PUBLIC_SANITY_PROJECT_ID = 'proj-123';
-    globalThis.fetch = async () => Response.json({ result: [] });
+    process.env.NEXT_PUBLIC_SUPABASE_URL = VALID_TEST_URL;
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY = VALID_TEST_KEY;
+    globalThis.fetch = async () => Response.json([]);
     const emptyParams = await articlePageMod.generateStaticParams();
     assert.deepEqual(emptyParams, [{ slug: '__placeholder__' }]);
 
     // Duplicate & invalid slugs deduplicated
     globalThis.fetch = async () =>
-      Response.json({
-        result: [
-          { slug: 'valid-one', title: 'A', category: 'hp', articleType: 'review' },
-          { slug: 'valid-one', title: 'A dup', category: 'hp', articleType: 'review' },
-          { slug: '../invalid', title: 'Bad', category: 'hp', articleType: 'review' },
-        ],
-      });
+      Response.json([
+        { slug: 'valid-one', title: 'A', category: 'hp', article_type: 'review' },
+        { slug: 'valid-one', title: 'A dup', category: 'hp', article_type: 'review' },
+        { slug: '../invalid', title: 'Bad', category: 'hp', article_type: 'review' },
+      ]);
     const dedupedParams = await articlePageMod.generateStaticParams();
     assert.deepEqual(dedupedParams, [{ slug: 'valid-one' }]);
   });
 
-  it('generateMetadata and ArticlePage guard __placeholder__ without querying Sanity and omit empty product sections', async () => {
-    process.env.NEXT_PUBLIC_SANITY_PROJECT_ID = 'proj-123';
+  it('generateMetadata and ArticlePage guard __placeholder__ without querying Supabase and omit empty product sections', async () => {
+    process.env.NEXT_PUBLIC_SUPABASE_URL = VALID_TEST_URL;
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY = VALID_TEST_KEY;
     let fetchCount = 0;
     globalThis.fetch = async () => {
       fetchCount += 1;
-      return Response.json({ result: null });
+      return Response.json([]);
     };
 
     const placeholderMeta = await articlePageMod.generateMetadata({
@@ -356,27 +386,27 @@ describe('/artikel/[slug] page & sitemap contracts', () => {
     );
     assert.equal(fetchCount, 0);
 
-    // Article with unknown featuredProductIds and duplicate pros should render cleanly without empty sections
+    // Article with unknown featured_product_ids and duplicate pros should render cleanly without empty sections
     globalThis.fetch = async (url) => {
       const target = String(url);
-      if (target.includes('%5B0%5D')) {
-        return Response.json({
-          result: {
+      if (target.includes('slug=eq.artikel-tanpa-produk')) {
+        return Response.json([
+          {
             slug: 'artikel-tanpa-produk',
             title: 'Artikel Tanpa Produk',
-            articleType: 'guide',
+            article_type: 'guide',
             category: 'hp',
             excerpt: 'Ringkasan',
-            featuredProductIds: ['unknown-id-1', 'unknown-id-2'],
-            publishedAt: '2026-12-01',
-            updatedAt: '2026-12-02',
+            featured_product_ids: ['unknown-id-1', 'unknown-id-2'],
+            published_at: '2026-12-01',
+            updated_at: '2026-12-02',
             pros: ['Poin sama', 'Poin sama'],
             cons: [],
-            body: [{ _type: 'block', style: 'normal', children: [{ text: 'Isi artikel.' }] }],
+            body: [{ type: 'p', text: 'Isi artikel.' }],
           },
-        });
+        ]);
       }
-      return Response.json({ result: [] });
+      return Response.json([]);
     };
 
     const pageEl = await articlePageMod.default({
@@ -392,21 +422,20 @@ describe('/artikel/[slug] page & sitemap contracts', () => {
   });
 
   it('sitemap handles valid and invalid dates safely and encodes slugs', async () => {
-    process.env.NEXT_PUBLIC_SANITY_PROJECT_ID = 'proj-123';
+    process.env.NEXT_PUBLIC_SUPABASE_URL = VALID_TEST_URL;
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY = VALID_TEST_KEY;
     process.env.NEXT_PUBLIC_SITE_URL = 'gadgetsense.id/';
 
     globalThis.fetch = async () =>
-      Response.json({
-        result: [
-          {
-            slug: 'artikel-ok',
-            title: 'Artikel OK',
-            category: 'hp',
-            articleType: 'review',
-            updatedAt: '2026-12-10',
-          },
-        ],
-      });
+      Response.json([
+        {
+          slug: 'artikel-ok',
+          title: 'Artikel OK',
+          category: 'hp',
+          article_type: 'review',
+          updated_at: '2026-12-10',
+        },
+      ]);
 
     const entries = await sitemapMod.default();
     const articleEntry = entries.find((entry) => entry.url === 'https://gadgetsense.id/artikel/artikel-ok');
