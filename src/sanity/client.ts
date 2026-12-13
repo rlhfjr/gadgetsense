@@ -12,18 +12,18 @@ export async function fetchSanityQuery<T>(
     return null;
   }
 
-  const url = new URL(
-    `https://${sanityProjectId}.api.sanity.io/v${sanityApiVersion}/data/query/${sanityDataset}`,
-  );
-  url.searchParams.set('query', query);
-
-  if (params) {
-    for (const [key, value] of Object.entries(params)) {
-      url.searchParams.set(`$${key}`, JSON.stringify(value));
-    }
-  }
-
   try {
+    const url = new URL(
+      `https://${sanityProjectId}.api.sanity.io/v${sanityApiVersion}/data/query/${sanityDataset}`,
+    );
+    url.searchParams.set('query', query);
+
+    if (params) {
+      for (const [key, value] of Object.entries(params)) {
+        url.searchParams.set(`$${key}`, JSON.stringify(value));
+      }
+    }
+
     const response = await fetch(url.toString(), {
       headers: { Accept: 'application/json' },
     });
