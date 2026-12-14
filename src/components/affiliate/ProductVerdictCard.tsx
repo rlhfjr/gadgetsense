@@ -1,5 +1,6 @@
 import { AffiliateButton } from '@/components/affiliate/AffiliateButton';
 import { toAffiliateButtonData } from '@/data/affiliates';
+import { CATEGORY_BADGE_CLASS, CATEGORIES } from '@/data/categories';
 import { formatDate } from '@/lib/format';
 import { getAffiliateProductById } from '@/lib/products';
 
@@ -20,28 +21,48 @@ export async function ProductVerdictCard({
   return (
     <section
       aria-labelledby={`verdict-${product.id}`}
-      className={`rounded-lg border border-neutral-200 bg-white p-4 sm:p-5 ${className}`}
+      className={`rounded-xl border border-[#1E293B] bg-[#111827] p-4 transition-colors hover:border-[#334155] sm:p-5 ${className}`}
     >
-      <h3 id={`verdict-${product.id}`} className="text-lg font-semibold leading-snug text-neutral-900">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <span
+          className={`rounded border px-2 py-0.5 font-mono text-[11px] font-semibold uppercase tracking-wider ${CATEGORY_BADGE_CLASS[product.category]}`}
+        >
+          {CATEGORIES[product.category].label}
+        </span>
+        <span
+          className={`font-mono text-[11px] font-semibold ${
+            product.inStock ? 'text-[#39FF14]' : 'text-rose-400'
+          }`}
+        >
+          {product.inStock ? 'STOK TERSEDIA' : 'STOK KOSONG'}
+        </span>
+      </div>
+
+      <h3
+        id={`verdict-${product.id}`}
+        className="mt-2.5 text-lg font-semibold leading-snug text-white"
+      >
         {product.name}
       </h3>
 
-      <dl className="mt-3 space-y-1">
+      <dl className="mt-3 space-y-1.5">
         <div className="flex items-baseline justify-between gap-3">
-          <dt className="text-sm text-neutral-500">Harga acuan</dt>
-          <dd className="text-xl font-bold tabular-nums text-neutral-900">{product.priceLabel}</dd>
+          <dt className="text-sm text-slate-400">Harga acuan</dt>
+          <dd className="font-mono text-xl font-bold tabular-nums text-[#FF9E00]">
+            {product.priceLabel}
+          </dd>
         </div>
         <div className="flex items-baseline justify-between gap-3">
-          <dt className="text-sm text-neutral-500">Dicek</dt>
-          <dd className="text-sm tabular-nums text-neutral-700">
+          <dt className="text-sm text-slate-400">Dicek</dt>
+          <dd className="font-mono text-xs tabular-nums text-slate-300">
             <time dateTime={product.lastChecked}>{formatDate(product.lastChecked)}</time>
           </dd>
         </div>
       </dl>
 
       {product.inBoxNotes && (
-        <p className="mt-3 border-t border-neutral-200 pt-3 text-sm text-neutral-700">
-          <span className="font-medium text-neutral-900">Isi boks:</span> {product.inBoxNotes}
+        <p className="mt-3 border-t border-[#1E293B] pt-3 text-sm text-slate-300">
+          <span className="font-medium text-white">Isi boks:</span> {product.inBoxNotes}
         </p>
       )}
 

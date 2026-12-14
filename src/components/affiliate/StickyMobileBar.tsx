@@ -19,12 +19,14 @@ export async function StickyMobileBar({ productId }: StickyMobileBarProps) {
   return (
     <aside
       aria-label={`Beli ${product.name}`}
-      className="fixed inset-x-0 bottom-0 z-40 border-t border-neutral-200 bg-white pb-[env(safe-area-inset-bottom)] md:hidden"
+      className="fixed inset-x-0 bottom-0 z-40 border-t border-[#1E293B] bg-[#0D1321]/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-sm md:hidden"
     >
       <div className="flex items-center gap-3 px-4 py-2.5">
         <div className="min-w-0 flex-1">
-          <p className="truncate text-sm font-semibold text-neutral-900">{product.name}</p>
-          <p className="text-xs tabular-nums text-neutral-500">{product.priceLabel}</p>
+          <p className="truncate text-sm font-semibold text-white">{product.name}</p>
+          <p className="font-mono text-xs font-semibold tabular-nums text-[#FF9E00]">
+            {product.priceLabel}
+          </p>
         </div>
         {product.inStock ? (
           <div className="flex shrink-0 gap-2">
@@ -32,7 +34,7 @@ export async function StickyMobileBar({ productId }: StickyMobileBarProps) {
             <AffiliateButton product={buttonData} platform="tiktok" size="compact" />
           </div>
         ) : (
-          <span className="inline-flex min-h-10 shrink-0 items-center rounded-md border border-neutral-200 bg-neutral-50 px-3 text-sm font-semibold text-neutral-500">
+          <span className="inline-flex min-h-10 shrink-0 items-center rounded-md border border-[#1E293B] bg-[#111827] px-3 text-sm font-semibold text-slate-400">
             Stok Kosong
           </span>
         )}

@@ -11,18 +11,20 @@ export const metadata: Metadata = {
 export default function TentangPage() {
   return (
     <main className="mx-auto w-full max-w-3xl px-4 py-8 sm:py-12">
-      <header className="border-b border-neutral-200 pb-6">
-        <p className="text-xs font-semibold uppercase tracking-wide text-neutral-500">Editorial</p>
-        <h1 className="mt-1 text-2xl font-bold tracking-tight text-neutral-900 sm:text-3xl">
+      <header className="rounded-xl border border-[#1E293B] bg-[#111827] p-5 sm:p-6">
+        <p className="font-mono text-xs font-semibold uppercase tracking-wider text-[#00F0FF]">
+          Editorial
+        </p>
+        <h1 className="mt-2 text-2xl font-bold tracking-tight text-white sm:text-3xl">
           Tentang GadgetSense
         </h1>
-        <p className="mt-2 text-neutral-600">
+        <p className="mt-2 text-slate-300">
           Media ulasan dan perbandingan gadget yang berfokus pada kejelasan spesifikasi, catatan isi
           boks, dan konteks harga di Indonesia.
         </p>
       </header>
 
-      <div className="prose prose-neutral mt-8 max-w-none">
+      <div className="prose prose-invert mt-8 max-w-none prose-headings:text-white prose-p:text-slate-300 prose-a:text-[#00F0FF]">
         <h2>Cara Kami Mengulas Gadget</h2>
         <p>
           GadgetSense menyajikan ulasan HP, tablet, dan laptop tanpa bahasa pemasaran yang

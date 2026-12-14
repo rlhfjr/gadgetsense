@@ -14,13 +14,13 @@ export function SiteShell({ navbar, footer, children }: SiteShellProps) {
   const isAdmin = pathname?.startsWith('/admin');
 
   if (isAdmin) {
-    return <div className="min-h-screen bg-neutral-50">{children}</div>;
+    return <div className="min-h-screen bg-neutral-50 text-neutral-900">{children}</div>;
   }
 
   return (
     <>
       {navbar}
-      <div className="flex-1">{children}</div>
+      <div className="bg-tech-grid flex-1 text-slate-100">{children}</div>
       {footer}
     </>
   );

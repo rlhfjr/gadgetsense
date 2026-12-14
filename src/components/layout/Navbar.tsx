@@ -1,15 +1,26 @@
+import Image from 'next/image';
 import Link from 'next/link';
 import { CATEGORIES, CATEGORY_SLUGS } from '@/data/categories';
 
 export function Navbar() {
   return (
-    <header className="border-b border-neutral-200 bg-white">
-      <div className="mx-auto flex h-14 w-full max-w-5xl items-center justify-between gap-4 px-4">
+    <header className="sticky top-0 z-30 border-b border-[#1E293B] bg-[#0D1321]/95 backdrop-blur-sm">
+      <div className="mx-auto flex h-14 w-full max-w-6xl items-center justify-between gap-4 px-4">
         <Link
           href="/"
-          className="text-lg font-bold tracking-tight text-neutral-900 whitespace-nowrap"
+          className="flex items-center gap-2.5 whitespace-nowrap text-base font-bold tracking-tight text-white transition-opacity hover:opacity-90"
         >
-          GadgetSense
+          <Image
+            src="/logo-mark.png"
+            alt="Logo GadgetSense"
+            width={28}
+            height={28}
+            priority
+            className="size-7 shrink-0 object-contain"
+          />
+          <span>
+            GADGET<span className="text-[#00F0FF]">SENSE</span>
+          </span>
         </Link>
 
         <nav aria-label="Kategori utama" className="flex items-center gap-1 sm:gap-2">
@@ -17,7 +28,7 @@ export function Navbar() {
             <Link
               key={slug}
               href={`/kategori/${slug}`}
-              className="rounded-md px-2.5 py-1.5 text-sm font-medium text-neutral-700 transition-colors hover:bg-neutral-50 hover:text-neutral-900"
+              className="rounded-md border border-transparent px-2.5 py-1.5 font-mono text-xs font-semibold uppercase tracking-wider text-slate-300 transition-colors hover:border-[#1E293B] hover:bg-[#111827] hover:text-[#00F0FF]"
             >
               {CATEGORIES[slug].label}
             </Link>

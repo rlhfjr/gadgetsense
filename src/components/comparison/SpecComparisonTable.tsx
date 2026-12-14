@@ -39,7 +39,7 @@ const HIDE_WHEN_DIFF_ONLY = 'group-has-[input:checked]/compare:hidden';
 const SHOW_WHEN_DIFF_ONLY = 'hidden group-has-[input:checked]/compare:table-row';
 
 const STICKY_CELL =
-  'sticky left-0 z-10 w-32 min-w-32 border-r border-neutral-200 bg-white px-3 py-2.5 text-left align-top sm:w-40 sm:min-w-40';
+  'sticky left-0 z-10 w-32 min-w-32 border-r border-[#1E293B] bg-[#111827] px-3 py-2.5 text-left align-top sm:w-40 sm:min-w-40';
 const VALUE_CELL = 'min-w-40 px-3 py-2.5 align-top tabular-nums';
 
 export async function SpecComparisonTable({
@@ -56,29 +56,29 @@ export async function SpecComparisonTable({
   return (
     <div className="group/compare">
       <div className="mb-3 flex justify-end">
-        <label className="inline-flex cursor-pointer select-none items-center gap-2 text-sm text-neutral-700">
+        <label className="inline-flex cursor-pointer select-none items-center gap-2 font-mono text-xs text-slate-300">
           <input type="checkbox" role="switch" className="peer sr-only" />
           <span
             aria-hidden="true"
-            className="relative h-5 w-9 shrink-0 rounded-full bg-neutral-300 transition-colors peer-checked:bg-neutral-900 peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-neutral-900 after:absolute after:top-0.5 after:left-0.5 after:size-4 after:rounded-full after:bg-white after:transition-transform peer-checked:after:translate-x-4"
+            className="relative h-5 w-9 shrink-0 rounded-full bg-slate-700 transition-colors peer-checked:bg-[#00F0FF] peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-[#00F0FF] after:absolute after:top-0.5 after:left-0.5 after:size-4 after:rounded-full after:bg-white after:transition-transform peer-checked:after:translate-x-4"
           />
           Hanya tampilkan yang berbeda
         </label>
       </div>
 
-      <div className="overflow-x-auto rounded-lg border border-neutral-200">
+      <div className="overflow-x-auto rounded-xl border border-[#1E293B] bg-[#111827]">
         <table className="w-full border-separate border-spacing-0 text-sm">
           <caption className="sr-only">{caption}</caption>
           <thead>
             <tr>
-              <th scope="col" className={`${STICKY_CELL} border-b font-medium text-neutral-500`}>
+              <th scope="col" className={`${STICKY_CELL} border-b font-mono text-xs uppercase tracking-wider text-slate-400`}>
                 Spesifikasi
               </th>
               {products.map((product) => (
                 <th
                   key={product.id}
                   scope="col"
-                  className="min-w-40 border-b border-neutral-200 px-3 py-2.5 text-left align-bottom font-semibold text-neutral-900"
+                  className="min-w-40 border-b border-[#1E293B] px-3 py-2.5 text-left align-bottom font-semibold text-white"
                 >
                   {product.name}
                 </th>
@@ -89,13 +89,15 @@ export async function SpecComparisonTable({
           <tbody>
             {rows.map((row) => (
               <tr key={row.key} className={row.isSame ? HIDE_WHEN_DIFF_ONLY : undefined}>
-                <th scope="row" className={`${STICKY_CELL} border-b font-medium text-neutral-500`}>
+                <th scope="row" className={`${STICKY_CELL} border-b font-medium text-slate-400`}>
                   {row.label}
                 </th>
                 {row.values.map((value, index) => (
                   <td
                     key={products[index].id}
-                    className={`${VALUE_CELL} border-b border-neutral-200 text-neutral-900 ${row.key === 'price' ? 'font-semibold' : ''}`}
+                    className={`${VALUE_CELL} border-b border-[#1E293B] ${
+                      row.key === 'price' ? 'font-mono font-semibold text-[#FF9E00]' : 'text-slate-200'
+                    }`}
                   >
                     {value}
                   </td>
@@ -104,7 +106,7 @@ export async function SpecComparisonTable({
             ))}
             {!hasDifferences && (
               <tr className={SHOW_WHEN_DIFF_ONLY}>
-                <td colSpan={products.length + 1} className="px-3 py-4 text-center text-neutral-500">
+                <td colSpan={products.length + 1} className="px-3 py-4 text-center text-slate-400">
                   Semua spesifikasi yang dibandingkan sama.
                 </td>
               </tr>
@@ -113,7 +115,7 @@ export async function SpecComparisonTable({
 
           <tfoot>
             <tr>
-              <th scope="row" className={`${STICKY_CELL} font-medium text-neutral-500`}>
+              <th scope="row" className={`${STICKY_CELL} font-medium text-slate-400`}>
                 Beli
               </th>
               {products.map((product) => {

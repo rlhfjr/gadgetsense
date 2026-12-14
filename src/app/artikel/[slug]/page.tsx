@@ -7,7 +7,7 @@ import { StickyMobileBar } from '@/components/affiliate/StickyMobileBar';
 import { ArticleImage } from '@/components/article/ArticleImage';
 import { PortableTextRenderer } from '@/components/article/PortableTextRenderer';
 import { SpecComparisonTable } from '@/components/comparison/SpecComparisonTable';
-import { CATEGORIES } from '@/data/categories';
+import { CATEGORIES, CATEGORY_BADGE_CLASS } from '@/data/categories';
 import {
   ARTICLE_PLACEHOLDER_SLUG,
   ARTICLE_TYPE_LABEL,
@@ -134,40 +134,47 @@ export default async function ArticlePage({ params }: PageProps<'/artikel/[slug]
           validProductIds.length > 0 ? 'pb-28 md:pb-14' : 'pb-14'
         }`}
       >
-        <nav aria-label="Breadcrumb" className="text-xs text-neutral-500">
+        <nav aria-label="Breadcrumb" className="font-mono text-xs text-slate-400">
           <ol className="flex flex-wrap items-center gap-1.5">
             <li>
-              <Link href="/" className="hover:text-neutral-900">
+              <Link href="/" className="hover:text-[#00F0FF]">
                 Beranda
               </Link>
             </li>
             <li aria-hidden="true">/</li>
             <li>
-              <Link href={`/kategori/${article.category}`} className="hover:text-neutral-900">
+              <Link href={`/kategori/${article.category}`} className="hover:text-[#00F0FF]">
                 {categoryMeta.label}
               </Link>
             </li>
             <li aria-hidden="true">/</li>
-            <li className="text-neutral-700">{ARTICLE_TYPE_LABEL[article.articleType]}</li>
+            <li className="text-slate-200">{ARTICLE_TYPE_LABEL[article.articleType]}</li>
           </ol>
         </nav>
 
-        <header className="mt-4 border-b border-neutral-200 pb-6">
-          <p className="text-xs font-semibold uppercase tracking-wide text-neutral-500">
-            {ARTICLE_TYPE_LABEL[article.articleType]} · {categoryMeta.label}
-          </p>
-          <h1 className="mt-2 text-2xl font-bold tracking-tight text-neutral-900 sm:text-3xl">
+        <header className="mt-4 border-b border-[#1E293B] pb-6">
+          <div className="flex flex-wrap items-center gap-2">
+            <span
+              className={`rounded border px-2 py-0.5 font-mono text-[11px] font-semibold uppercase tracking-wider ${CATEGORY_BADGE_CLASS[article.category]}`}
+            >
+              {categoryMeta.label}
+            </span>
+            <span className="font-mono text-xs uppercase tracking-wider text-slate-400">
+              {ARTICLE_TYPE_LABEL[article.articleType]}
+            </span>
+          </div>
+          <h1 className="mt-3 text-2xl font-bold tracking-tight text-white sm:text-3xl">
             {article.title}
           </h1>
-          <p className="mt-3 text-base leading-relaxed text-neutral-700">{article.excerpt}</p>
-          <p className="mt-3 text-xs tabular-nums text-neutral-500">
-            Terbit <time dateTime={article.publishedAt}>{formatDate(article.publishedAt)}</time> ·
-            Diperbarui <time dateTime={article.updatedAt}>{formatDate(article.updatedAt)}</time>
+          <p className="mt-3 text-base leading-relaxed text-slate-300">{article.excerpt}</p>
+          <p className="mt-3 font-mono text-xs tabular-nums text-slate-400">
+            TERBIT <time dateTime={article.publishedAt}>{formatDate(article.publishedAt)}</time> ·
+            DIPERBARUI <time dateTime={article.updatedAt}>{formatDate(article.updatedAt)}</time>
           </p>
         </header>
 
         {article.coverImage && (
-          <div className="relative mt-6 aspect-[16/9] overflow-hidden rounded-lg border border-neutral-200 bg-neutral-50">
+          <div className="relative mt-6 aspect-[16/9] overflow-hidden rounded-xl border border-[#1E293B] bg-[#0D1321]">
             <ArticleImage
               src={article.coverImage}
               alt={article.title}
@@ -190,14 +197,16 @@ export default async function ArticlePage({ params }: PageProps<'/artikel/[slug]
         {(article.pros.length > 0 || article.cons.length > 0) && (
           <section
             aria-label="Kelebihan dan kekurangan"
-            className={`mt-6 grid gap-4 rounded-lg border border-neutral-200 bg-neutral-50 p-4 ${
+            className={`mt-6 grid gap-4 rounded-xl border border-[#1E293B] bg-[#111827] p-4 sm:p-5 ${
               article.pros.length > 0 && article.cons.length > 0 ? 'sm:grid-cols-2' : ''
             }`}
           >
             {article.pros.length > 0 && (
               <div>
-                <h2 className="text-sm font-semibold text-neutral-900">Kelebihan</h2>
-                <ul className="mt-2 list-disc space-y-1.5 pl-4 text-sm text-neutral-700">
+                <h2 className="font-mono text-xs font-semibold uppercase tracking-wider text-[#39FF14]">
+                  Kelebihan
+                </h2>
+                <ul className="mt-2.5 list-disc space-y-1.5 pl-4 text-sm text-slate-300">
                   {article.pros.map((item, idx) => (
                     <li key={`${idx}-${item}`}>{item}</li>
                   ))}
@@ -206,8 +215,10 @@ export default async function ArticlePage({ params }: PageProps<'/artikel/[slug]
             )}
             {article.cons.length > 0 && (
               <div>
-                <h2 className="text-sm font-semibold text-neutral-900">Kekurangan</h2>
-                <ul className="mt-2 list-disc space-y-1.5 pl-4 text-sm text-neutral-700">
+                <h2 className="font-mono text-xs font-semibold uppercase tracking-wider text-[#FF9E00]">
+                  Kekurangan
+                </h2>
+                <ul className="mt-2.5 list-disc space-y-1.5 pl-4 text-sm text-slate-300">
                   {article.cons.map((item, idx) => (
                     <li key={`${idx}-${item}`}>{item}</li>
                   ))}
@@ -226,7 +237,7 @@ export default async function ArticlePage({ params }: PageProps<'/artikel/[slug]
 
         {validProductIds.length >= 2 && (
           <section aria-labelledby="spesifikasi-ringkas" className="mt-10">
-            <h2 id="spesifikasi-ringkas" className="text-lg font-semibold text-neutral-900">
+            <h2 id="spesifikasi-ringkas" className="text-lg font-semibold text-white">
               Perbandingan Spesifikasi
             </h2>
             <div className="mt-3">
@@ -238,12 +249,12 @@ export default async function ArticlePage({ params }: PageProps<'/artikel/[slug]
         {validProductIds.length > 0 && (
           <section
             aria-labelledby="cek-harga-terbaru"
-            className="mt-10 rounded-lg border border-neutral-200 bg-neutral-50 p-4 sm:p-5"
+            className="mt-10 rounded-xl border border-[#1E293B] bg-[#131B2E] p-4 sm:p-5"
           >
-            <h2 id="cek-harga-terbaru" className="text-lg font-semibold text-neutral-900">
+            <h2 id="cek-harga-terbaru" className="text-lg font-semibold text-white">
               Cek Harga &amp; Stok Terbaru
             </h2>
-            <p className="mt-1 text-sm text-neutral-600">
+            <p className="mt-1 text-sm text-slate-300">
               Bandingkan ketersediaan stok dan promo terbaru sebelum memutuskan membeli.
             </p>
             <div className={`mt-4 grid gap-4 ${validProductIds.length > 1 ? 'sm:grid-cols-2' : ''}`}>
@@ -257,25 +268,28 @@ export default async function ArticlePage({ params }: PageProps<'/artikel/[slug]
         <DisclosureBox className="mt-8" />
 
         {relatedArticles.length > 0 && (
-          <section aria-labelledby="artikel-terkait" className="mt-10 border-t border-neutral-200 pt-8">
-            <h2 id="artikel-terkait" className="text-lg font-semibold text-neutral-900">
+          <section aria-labelledby="artikel-terkait" className="mt-10 border-t border-[#1E293B] pt-8">
+            <h2 id="artikel-terkait" className="text-lg font-semibold text-white">
               Artikel Terkait
             </h2>
             <ul className="mt-4 grid gap-4 sm:grid-cols-2">
               {relatedArticles.map((related) => (
                 <li
                   key={related.slug}
-                  className="rounded-lg border border-neutral-200 bg-white p-4 transition-colors hover:border-neutral-400"
+                  className="group rounded-xl border border-[#1E293B] bg-[#111827] p-4 transition-colors hover:border-[#00F0FF]/50"
                 >
-                  <p className="text-xs font-medium uppercase tracking-wide text-neutral-500">
+                  <p className="font-mono text-xs font-medium uppercase tracking-wide text-slate-400">
                     {ARTICLE_TYPE_LABEL[related.articleType]} · {CATEGORIES[related.category].label}
                   </p>
-                  <h3 className="mt-1 text-base font-semibold leading-snug text-neutral-900">
-                    <Link href={`/artikel/${related.slug}`} className="hover:underline">
+                  <h3 className="mt-1.5 text-base font-semibold leading-snug text-white">
+                    <Link
+                      href={`/artikel/${related.slug}`}
+                      className="transition-colors group-hover:text-[#00F0FF]"
+                    >
                       {related.title}
                     </Link>
                   </h3>
-                  <p className="mt-2 line-clamp-2 text-sm text-neutral-600">{related.excerpt}</p>
+                  <p className="mt-2 line-clamp-2 text-sm text-slate-300">{related.excerpt}</p>
                 </li>
               ))}
             </ul>

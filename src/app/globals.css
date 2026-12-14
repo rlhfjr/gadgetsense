@@ -5,3 +5,11 @@
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }
+
+.bg-tech-grid {
+  background-color: #0a0e17;
+  background-image:
+    linear-gradient(to right, rgba(30, 41, 59, 0.32) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(30, 41, 59, 0.32) 1px, transparent 1px);
+  background-size: 32px 32px;
+}

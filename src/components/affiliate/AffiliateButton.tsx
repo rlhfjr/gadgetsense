@@ -21,7 +21,8 @@ const PLATFORM_LABEL: Record<AffiliatePlatform, string> = {
 
 const PLATFORM_STYLE: Record<AffiliatePlatform, string> = {
   shopee: 'bg-[#ee4d2d] text-white hover:bg-[#d73211] focus-visible:outline-[#ee4d2d]',
-  tiktok: 'bg-neutral-900 text-white hover:bg-black focus-visible:outline-neutral-900',
+  tiktok:
+    'border border-slate-700 bg-[#0A0E17] text-white hover:border-[#00F0FF] hover:text-[#00F0FF] focus-visible:outline-[#00F0FF]',
 };
 
 const SIZE_STYLE: Record<ButtonSize, string> = {
@@ -29,8 +30,8 @@ const SIZE_STYLE: Record<ButtonSize, string> = {
   compact: 'min-h-10 px-3 text-sm',
 };
 
-const BASE_STYLE = 'inline-flex items-center justify-center gap-1.5 rounded-md font-semibold whitespace-nowrap';
-const DISABLED_STYLE = 'cursor-not-allowed border border-neutral-200 bg-neutral-50 text-neutral-500';
+const BASE_STYLE = 'inline-flex items-center justify-center gap-1.5 rounded-md font-semibold whitespace-nowrap transition-colors';
+const DISABLED_STYLE = 'cursor-not-allowed border border-[#1E293B] bg-[#0D1321] text-slate-500';
 
 function getValidHttpUrl(rawUrl: string | undefined): string | null {
   if (typeof rawUrl !== 'string') return null;

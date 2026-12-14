@@ -34,7 +34,7 @@ function InlineAffiliateCards({
 
   return (
     <div className="not-prose my-6 space-y-3">
-      {note && <p className="text-sm font-medium text-neutral-700">{note}</p>}
+      {note && <p className="text-sm font-medium text-slate-300">{note}</p>}
       <div className={`grid gap-4 ${validProductIds.length > 1 ? 'sm:grid-cols-2' : ''}`}>
         {validProductIds.map((id) => (
           <ProductVerdictCard key={id} productId={id} />
@@ -91,7 +91,7 @@ export async function PortableTextRenderer({
   const autoCtaIndex = hasManualCta ? -1 : findSecondH2Index(blocks);
 
   return (
-    <div className="prose prose-neutral max-w-none prose-headings:scroll-mt-20 prose-headings:font-semibold prose-headings:tracking-tight prose-a:text-neutral-900 prose-a:underline-offset-4">
+    <div className="prose prose-invert max-w-none prose-headings:scroll-mt-20 prose-headings:font-bold prose-headings:tracking-tight prose-headings:text-white prose-h2:border-b prose-h2:border-[#1E293B] prose-h2:pb-2 prose-p:text-slate-300 prose-li:text-slate-300 prose-strong:text-white prose-a:text-[#00F0FF] prose-a:underline-offset-4">
       {blocks.map((block, index) => {
         if (block.type === 'h2') {
           return (
@@ -125,7 +125,7 @@ export async function PortableTextRenderer({
         if (block.type === 'image') {
           return (
             <figure key={`img-${index}`} className="not-prose my-6">
-              <div className="overflow-hidden rounded-lg border border-neutral-200 bg-neutral-50">
+              <div className="overflow-hidden rounded-xl border border-[#1E293B] bg-[#0D1321]">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={block.url}
@@ -135,7 +135,7 @@ export async function PortableTextRenderer({
                 />
               </div>
               {block.alt && (
-                <figcaption className="mt-2 text-center text-xs text-neutral-500">
+                <figcaption className="mt-2 text-center font-mono text-xs text-slate-400">
                   {block.alt}
                 </figcaption>
               )}
@@ -147,8 +147,8 @@ export async function PortableTextRenderer({
           const isExternal = /^https?:\/\//i.test(block.url);
           const styleClass =
             block.style === 'outline'
-              ? 'border border-neutral-300 bg-white text-neutral-900 hover:border-neutral-900'
-              : 'bg-neutral-900 text-white hover:bg-neutral-800';
+              ? 'border border-[#1E293B] bg-[#111827] text-white hover:border-[#00F0FF] hover:text-[#00F0FF]'
+              : 'bg-[#00F0FF] text-[#0A0E17] hover:bg-[#33F3FF]';
 
           return (
             <div key={`btn-${index}`} className="not-prose my-5">
@@ -183,7 +183,7 @@ export async function PortableTextRenderer({
           return (
             <div key={`spec-${index}`} className="not-prose my-6 space-y-3">
               {block.title && (
-                <h3 className="text-base font-semibold text-neutral-900">{block.title}</h3>
+                <h3 className="text-base font-semibold text-white">{block.title}</h3>
               )}
               <SpecComparisonTable productIds={validProductIds} />
             </div>
@@ -196,14 +196,14 @@ export async function PortableTextRenderer({
           return (
             <div
               key={`spotlight-${index}`}
-              className="not-prose my-6 space-y-3 rounded-lg border border-neutral-200 bg-neutral-50 p-4"
+              className="not-prose my-6 space-y-3 rounded-xl border border-[#1E293B] bg-[#131B2E] p-4"
             >
               {block.badge && (
-                <p className="text-xs font-semibold uppercase tracking-wide text-neutral-600">
+                <p className="font-mono text-xs font-semibold uppercase tracking-wide text-[#39FF14]">
                   {block.badge}
                 </p>
               )}
-              {block.summary && <p className="text-sm text-neutral-700">{block.summary}</p>}
+              {block.summary && <p className="text-sm text-slate-300">{block.summary}</p>}
               <ProductVerdictCard productId={block.productId} />
             </div>
           );
