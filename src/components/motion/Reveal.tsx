@@ -22,7 +22,7 @@ function useScrollReveal<T extends HTMLElement>() {
           observer.unobserve(el);
         }
       },
-      { threshold: 0.02, rootMargin: '0px 0px -16px 0px' },
+      { threshold: 0.06, rootMargin: '0px 0px -24px 0px' },
     );
 
     observer.observe(el);

@@ -11,16 +11,16 @@ export const metadata: Metadata = {
 
 export default function KebijakanPrivasiPage() {
   return (
-    <main className="mx-auto w-full max-w-3xl px-4 py-8 sm:px-6 sm:py-12">
+    <main className="mx-auto w-full max-w-3xl px-4 py-10 sm:px-6 sm:py-14">
       <header>
-        <SpotlightCard className="hero-fade rounded-2xl border border-[#1E293B] bg-[#111827] p-6 sm:p-8">
-          <p className="font-mono text-xs font-semibold uppercase tracking-wider text-[#39FF14]">
+        <SpotlightCard className="hero-fade rounded-3xl border border-[#111110]/10 bg-white p-6 sm:p-9">
+          <p className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-[#77746C]">
             Legal
           </p>
-          <h1 className="mt-2.5 text-2xl font-bold tracking-[-0.03em] text-white sm:text-4xl">
+          <h1 className="mt-3 text-3xl font-bold tracking-[-0.035em] text-[#111110] sm:text-4xl">
             <span className="hero-rise">Kebijakan Privasi</span>
           </h1>
-          <p className="mt-3 leading-relaxed text-slate-300">
+          <p className="mt-3 leading-relaxed text-[#52504A]">
             Bagaimana GadgetSense menangani data teknis kunjungan dan pencatatan klik tautan
             keluar.
           </p>
@@ -28,7 +28,7 @@ export default function KebijakanPrivasiPage() {
       </header>
 
       <Reveal delay={80}>
-        <div className="prose prose-invert mt-9 max-w-none prose-headings:tracking-tight prose-headings:text-white prose-p:leading-[1.75] prose-p:text-slate-300 prose-a:text-[#00F0FF]">
+        <div className="prose prose-neutral mt-9 max-w-none prose-headings:tracking-[-0.025em] prose-headings:text-[#111110] prose-p:leading-[1.8] prose-p:text-[#3F3D39] prose-a:text-[#111110] prose-a:underline prose-a:underline-offset-4">
           <h2>1. Data yang Tidak Kami Kumpulkan</h2>
           <p>
             GadgetSense tidak mewajibkan pendaftaran akun dan tidak mengumpulkan data identitas

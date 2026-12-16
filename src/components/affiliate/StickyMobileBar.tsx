@@ -8,7 +8,7 @@ interface StickyMobileBarProps {
 
 /**
  * Bar beli cepat di bawah layar HP. Halaman yang memakainya perlu memberi ruang
- * bawah (mis. `pb-24 md:pb-0`) agar konten terakhir tidak tertutup.
+ * bawah (mis. `pb-28 md:pb-14`) agar konten terakhir tidak tertutup.
  */
 export async function StickyMobileBar({ productId }: StickyMobileBarProps) {
   const product = await getAffiliateProductById(productId);
@@ -19,14 +19,14 @@ export async function StickyMobileBar({ productId }: StickyMobileBarProps) {
   return (
     <aside
       aria-label={`Beli ${product.name}`}
-      className="bar-rise fixed inset-x-0 bottom-0 z-40 border-t border-[#1E293B] bg-[#0D1321]/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md md:hidden"
+      className="bar-rise fixed inset-x-0 bottom-0 z-40 border-t border-[#111110]/12 bg-[#F7F7F5]/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-sm md:hidden"
     >
       <div className="flex items-center gap-3 px-4 py-2.5">
         <div className="min-w-0 flex-1">
-          <p className="truncate text-sm font-semibold tracking-[-0.01em] text-white">
+          <p className="truncate text-sm font-semibold tracking-[-0.01em] text-[#111110]">
             {product.name}
           </p>
-          <p className="font-mono text-xs font-semibold tabular-nums text-[#FF9E00]">
+          <p className="font-mono text-xs font-bold tabular-nums text-[#111110]">
             {product.priceLabel}
           </p>
         </div>
@@ -36,7 +36,7 @@ export async function StickyMobileBar({ productId }: StickyMobileBarProps) {
             <AffiliateButton product={buttonData} platform="tiktok" size="compact" />
           </div>
         ) : (
-          <span className="inline-flex min-h-10 shrink-0 items-center rounded-lg border border-[#1E293B] bg-[#111827] px-3 text-sm font-semibold text-slate-400">
+          <span className="inline-flex min-h-10 shrink-0 items-center rounded-xl border border-[#111110]/12 bg-[#EAE9E4] px-3 text-sm font-semibold text-[#5C5A54]">
             Stok Kosong
           </span>
         )}

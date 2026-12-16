@@ -1,15 +1,16 @@
 import { Suspense } from 'react';
 import type { Metadata } from 'next';
-import { Geist, Geist_Mono } from 'next/font/google';
+import { Geist_Mono, Plus_Jakarta_Sans } from 'next/font/google';
 import { Footer } from '@/components/layout/Footer';
 import { Navbar } from '@/components/layout/Navbar';
 import { SiteShell } from '@/components/layout/SiteShell';
 import { SITE_NAME, getSiteUrl } from '@/lib/site';
 import './globals.css';
 
-const geistSans = Geist({
-  variable: '--font-geist-sans',
+const plusJakartaSans = Plus_Jakarta_Sans({
+  variable: '--font-jakarta-sans',
   subsets: ['latin'],
+  weight: ['400', '500', '600', '700', '800'],
 });
 
 const geistMono = Geist_Mono({
@@ -34,8 +35,11 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<'/'>) {
   return (
-    <html lang="id" className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}>
-      <body className="flex min-h-full flex-col bg-[#0A0E17] text-slate-100">
+    <html
+      lang="id"
+      className={`${plusJakartaSans.variable} ${geistMono.variable} h-full antialiased`}
+    >
+      <body className="flex min-h-full flex-col overflow-x-clip bg-[#F7F7F5] text-[#111110] selection:bg-[#111110] selection:text-[#F7F7F5]">
         <Suspense fallback={<div className="flex-1">{children}</div>}>
           <SiteShell navbar={<Navbar />} footer={<Footer />}>
             {children}

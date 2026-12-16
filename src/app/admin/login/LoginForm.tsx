@@ -28,7 +28,7 @@ export function LoginForm({ isConfigured }: { isConfigured: boolean }) {
       )}
 
       <div>
-        <label htmlFor="email" className="block text-sm font-medium text-neutral-800">
+        <label htmlFor="email" className="block text-sm font-medium text-[#111110]">
           Email Admin
         </label>
         <input
@@ -38,12 +38,12 @@ export function LoginForm({ isConfigured }: { isConfigured: boolean }) {
           required
           autoComplete="email"
           placeholder="admin@gadgetsense.id"
-          className="mt-1.5 block w-full rounded-md border border-neutral-300 bg-white px-3 py-2 text-sm text-neutral-900 placeholder:text-neutral-400 focus:border-neutral-900 focus:outline-none"
+          className="mt-1.5 block w-full rounded-xl border border-[#111110]/15 bg-white px-3.5 py-2.5 text-sm text-[#111110] placeholder:text-[#89867E] focus:border-[#111110] focus:outline-none"
         />
       </div>
 
       <div>
-        <label htmlFor="password" className="block text-sm font-medium text-neutral-800">
+        <label htmlFor="password" className="block text-sm font-medium text-[#111110]">
           Password
         </label>
         <input
@@ -52,14 +52,14 @@ export function LoginForm({ isConfigured }: { isConfigured: boolean }) {
           type="password"
           required
           autoComplete="current-password"
-          className="mt-1.5 block w-full rounded-md border border-neutral-300 bg-white px-3 py-2 text-sm text-neutral-900 focus:border-neutral-900 focus:outline-none"
+          className="mt-1.5 block w-full rounded-xl border border-[#111110]/15 bg-white px-3.5 py-2.5 text-sm text-[#111110] focus:border-[#111110] focus:outline-none"
         />
       </div>
 
       <button
         type="submit"
         disabled={isPending || !isConfigured}
-        className="inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-md bg-neutral-900 px-4 text-sm font-medium text-white transition-colors hover:bg-neutral-800 disabled:cursor-not-allowed disabled:bg-neutral-300 disabled:text-neutral-500"
+        className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full bg-[#111110] px-5 text-sm font-semibold text-[#F7F7F5] transition-colors hover:bg-[#353530] disabled:cursor-not-allowed disabled:bg-[#EAE9E4] disabled:text-[#5C5A54]"
       >
         <Lock className="size-4" aria-hidden="true" />
         {isPending ? 'Memverifikasi...' : 'Masuk ke Dashboard'}

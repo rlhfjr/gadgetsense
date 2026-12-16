@@ -125,16 +125,16 @@ export function ProductManager({ products, canMutate, onFeedback }: ProductManag
     return (
       <form
         onSubmit={handleSave}
-        className="space-y-5 rounded-lg border border-neutral-200 bg-white p-5 sm:p-6"
+        className="space-y-5 rounded-3xl border border-[#111110]/10 bg-white p-5 sm:p-6"
       >
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-neutral-200 pb-4">
-          <h2 className="text-lg font-semibold text-neutral-900">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#111110]/10 pb-4">
+          <h2 className="text-lg font-bold tracking-[-0.02em] text-[#111110]">
             {editingForm.isEditing ? `Edit Produk: ${editingForm.name}` : 'Tambah Produk Baru'}
           </h2>
           <button
             type="button"
             onClick={() => setEditingForm(null)}
-            className="rounded-md border border-neutral-200 px-3 py-1.5 text-sm font-medium text-neutral-700 hover:border-neutral-400"
+            className="rounded-full border border-[#111110]/15 px-3.5 py-1.5 text-sm font-medium text-[#3F3D39] transition-colors hover:border-[#111110] hover:text-[#111110]"
           >
             Batal
           </button>
@@ -142,7 +142,7 @@ export function ProductManager({ products, canMutate, onFeedback }: ProductManag
 
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
-            <label htmlFor="prod-id" className="block text-sm font-medium text-neutral-800">
+            <label htmlFor="prod-id" className="block text-sm font-medium text-[#111110]">
               ID Produk
             </label>
             <input
@@ -153,12 +153,12 @@ export function ProductManager({ products, canMutate, onFeedback }: ProductManag
               placeholder="hp-samsung-galaxy-a56"
               value={editingForm.id}
               onChange={(e) => setEditingForm({ ...editingForm, id: e.target.value })}
-              className="mt-1 block w-full rounded-md border border-neutral-300 px-3 py-2 font-mono text-sm text-neutral-900 disabled:bg-neutral-100 disabled:text-neutral-500 focus:border-neutral-900 focus:outline-none"
+              className="mt-1.5 block w-full rounded-xl border border-[#111110]/15 px-3 py-2 font-mono text-sm text-[#111110] disabled:bg-[#F1F0EC] disabled:text-[#5C5A54] focus:border-[#111110] focus:outline-none"
             />
           </div>
 
           <div>
-            <label htmlFor="prod-slug" className="block text-sm font-medium text-neutral-800">
+            <label htmlFor="prod-slug" className="block text-sm font-medium text-[#111110]">
               Slug Produk
             </label>
             <input
@@ -168,12 +168,12 @@ export function ProductManager({ products, canMutate, onFeedback }: ProductManag
               placeholder="samsung-galaxy-a56-5g"
               value={editingForm.slug}
               onChange={(e) => setEditingForm({ ...editingForm, slug: e.target.value })}
-              className="mt-1 block w-full rounded-md border border-neutral-300 px-3 py-2 font-mono text-sm text-neutral-900 focus:border-neutral-900 focus:outline-none"
+              className="mt-1.5 block w-full rounded-xl border border-[#111110]/15 px-3 py-2 font-mono text-sm text-[#111110] focus:border-[#111110] focus:outline-none"
             />
           </div>
 
           <div>
-            <label htmlFor="prod-name" className="block text-sm font-medium text-neutral-800">
+            <label htmlFor="prod-name" className="block text-sm font-medium text-[#111110]">
               Nama Produk
             </label>
             <input
@@ -182,12 +182,12 @@ export function ProductManager({ products, canMutate, onFeedback }: ProductManag
               required
               value={editingForm.name}
               onChange={(e) => setEditingForm({ ...editingForm, name: e.target.value })}
-              className="mt-1 block w-full rounded-md border border-neutral-300 px-3 py-2 text-sm text-neutral-900 focus:border-neutral-900 focus:outline-none"
+              className="mt-1.5 block w-full rounded-xl border border-[#111110]/15 px-3 py-2 text-sm text-[#111110] focus:border-[#111110] focus:outline-none"
             />
           </div>
 
           <div>
-            <label htmlFor="prod-brand" className="block text-sm font-medium text-neutral-800">
+            <label htmlFor="prod-brand" className="block text-sm font-medium text-[#111110]">
               Brand
             </label>
             <input
@@ -196,12 +196,12 @@ export function ProductManager({ products, canMutate, onFeedback }: ProductManag
               required
               value={editingForm.brand}
               onChange={(e) => setEditingForm({ ...editingForm, brand: e.target.value })}
-              className="mt-1 block w-full rounded-md border border-neutral-300 px-3 py-2 text-sm text-neutral-900 focus:border-neutral-900 focus:outline-none"
+              className="mt-1.5 block w-full rounded-xl border border-[#111110]/15 px-3 py-2 text-sm text-[#111110] focus:border-[#111110] focus:outline-none"
             />
           </div>
 
           <div>
-            <label htmlFor="prod-cat" className="block text-sm font-medium text-neutral-800">
+            <label htmlFor="prod-cat" className="block text-sm font-medium text-[#111110]">
               Kategori
             </label>
             <select
@@ -210,7 +210,7 @@ export function ProductManager({ products, canMutate, onFeedback }: ProductManag
               onChange={(e) =>
                 setEditingForm({ ...editingForm, category: e.target.value as GadgetCategory })
               }
-              className="mt-1 block w-full rounded-md border border-neutral-300 bg-white px-3 py-2 text-sm text-neutral-900 focus:border-neutral-900 focus:outline-none"
+              className="mt-1.5 block w-full rounded-xl border border-[#111110]/15 bg-white px-3 py-2 text-sm text-[#111110] focus:border-[#111110] focus:outline-none"
             >
               {CATEGORY_SLUGS.map((cat) => (
                 <option key={cat} value={cat}>
@@ -221,7 +221,7 @@ export function ProductManager({ products, canMutate, onFeedback }: ProductManag
           </div>
 
           <div>
-            <label htmlFor="prod-checked" className="block text-sm font-medium text-neutral-800">
+            <label htmlFor="prod-checked" className="block text-sm font-medium text-[#111110]">
               Tanggal Cek Harga
             </label>
             <input
@@ -230,12 +230,12 @@ export function ProductManager({ products, canMutate, onFeedback }: ProductManag
               required
               value={editingForm.lastChecked}
               onChange={(e) => setEditingForm({ ...editingForm, lastChecked: e.target.value })}
-              className="mt-1 block w-full rounded-md border border-neutral-300 px-3 py-2 text-sm tabular-nums text-neutral-900 focus:border-neutral-900 focus:outline-none"
+              className="mt-1.5 block w-full rounded-xl border border-[#111110]/15 px-3 py-2 text-sm tabular-nums text-[#111110] focus:border-[#111110] focus:outline-none"
             />
           </div>
 
           <div>
-            <label htmlFor="prod-price-ref" className="block text-sm font-medium text-neutral-800">
+            <label htmlFor="prod-price-ref" className="block text-sm font-medium text-[#111110]">
               Harga Acuan (Angka IDR)
             </label>
             <input
@@ -252,12 +252,12 @@ export function ProductManager({ products, canMutate, onFeedback }: ProductManag
                   priceLabel: `Rp${val.toLocaleString('id-ID')}`,
                 });
               }}
-              className="mt-1 block w-full rounded-md border border-neutral-300 px-3 py-2 text-sm tabular-nums text-neutral-900 focus:border-neutral-900 focus:outline-none"
+              className="mt-1.5 block w-full rounded-xl border border-[#111110]/15 px-3 py-2 text-sm tabular-nums text-[#111110] focus:border-[#111110] focus:outline-none"
             />
           </div>
 
           <div>
-            <label htmlFor="prod-price-label" className="block text-sm font-medium text-neutral-800">
+            <label htmlFor="prod-price-label" className="block text-sm font-medium text-[#111110]">
               Label Harga Tampil
             </label>
             <input
@@ -267,12 +267,12 @@ export function ProductManager({ products, canMutate, onFeedback }: ProductManag
               placeholder="Rp5.999.000"
               value={editingForm.priceLabel}
               onChange={(e) => setEditingForm({ ...editingForm, priceLabel: e.target.value })}
-              className="mt-1 block w-full rounded-md border border-neutral-300 px-3 py-2 text-sm tabular-nums text-neutral-900 focus:border-neutral-900 focus:outline-none"
+              className="mt-1.5 block w-full rounded-xl border border-[#111110]/15 px-3 py-2 text-sm tabular-nums text-[#111110] focus:border-[#111110] focus:outline-none"
             />
           </div>
 
           <div>
-            <label htmlFor="prod-shopee" className="block text-sm font-medium text-neutral-800">
+            <label htmlFor="prod-shopee" className="block text-sm font-medium text-[#111110]">
               Link Affiliate Shopee
             </label>
             <input
@@ -280,12 +280,12 @@ export function ProductManager({ products, canMutate, onFeedback }: ProductManag
               type="url"
               value={editingForm.shopee}
               onChange={(e) => setEditingForm({ ...editingForm, shopee: e.target.value })}
-              className="mt-1 block w-full rounded-md border border-neutral-300 px-3 py-2 text-sm text-neutral-900 focus:border-neutral-900 focus:outline-none"
+              className="mt-1.5 block w-full rounded-xl border border-[#111110]/15 px-3 py-2 text-sm text-[#111110] focus:border-[#111110] focus:outline-none"
             />
           </div>
 
           <div>
-            <label htmlFor="prod-tiktok" className="block text-sm font-medium text-neutral-800">
+            <label htmlFor="prod-tiktok" className="block text-sm font-medium text-[#111110]">
               Link Affiliate TikTok Shop
             </label>
             <input
@@ -293,12 +293,12 @@ export function ProductManager({ products, canMutate, onFeedback }: ProductManag
               type="url"
               value={editingForm.tiktok}
               onChange={(e) => setEditingForm({ ...editingForm, tiktok: e.target.value })}
-              className="mt-1 block w-full rounded-md border border-neutral-300 px-3 py-2 text-sm text-neutral-900 focus:border-neutral-900 focus:outline-none"
+              className="mt-1.5 block w-full rounded-xl border border-[#111110]/15 px-3 py-2 text-sm text-[#111110] focus:border-[#111110] focus:outline-none"
             />
           </div>
 
           <div className="sm:col-span-2">
-            <label htmlFor="prod-box" className="block text-sm font-medium text-neutral-800">
+            <label htmlFor="prod-box" className="block text-sm font-medium text-[#111110]">
               Catatan Isi Boks (Opsional)
             </label>
             <input
@@ -306,13 +306,13 @@ export function ProductManager({ products, canMutate, onFeedback }: ProductManag
               type="text"
               value={editingForm.inBoxNotes}
               onChange={(e) => setEditingForm({ ...editingForm, inBoxNotes: e.target.value })}
-              className="mt-1 block w-full rounded-md border border-neutral-300 px-3 py-2 text-sm text-neutral-900 focus:border-neutral-900 focus:outline-none"
+              className="mt-1.5 block w-full rounded-xl border border-[#111110]/15 px-3 py-2 text-sm text-[#111110] focus:border-[#111110] focus:outline-none"
             />
           </div>
         </div>
 
-        <fieldset className="rounded-md border border-neutral-200 p-4">
-          <legend className="px-1 text-sm font-semibold text-neutral-900">
+        <fieldset className="rounded-2xl border border-[#111110]/10 p-4">
+          <legend className="px-1.5 text-sm font-semibold text-[#111110]">
             Spesifikasi Ringkas
           </legend>
           <div className="mt-2 grid gap-3 sm:grid-cols-2">
@@ -329,7 +329,7 @@ export function ProductManager({ products, canMutate, onFeedback }: ProductManag
               <div key={key}>
                 <label
                   htmlFor={`spec-${key}`}
-                  className="block text-xs font-medium text-neutral-700"
+                  className="block text-xs font-medium text-[#52504A]"
                 >
                   {label}
                 </label>
@@ -343,30 +343,30 @@ export function ProductManager({ products, canMutate, onFeedback }: ProductManag
                       specs: { ...editingForm.specs, [key]: e.target.value },
                     })
                   }
-                  className="mt-1 block w-full rounded-md border border-neutral-300 px-2.5 py-1.5 text-sm text-neutral-900 focus:border-neutral-900 focus:outline-none"
+                  className="mt-1 block w-full rounded-xl border border-[#111110]/15 px-2.5 py-1.5 text-sm text-[#111110] focus:border-[#111110] focus:outline-none"
                 />
               </div>
             ))}
           </div>
         </fieldset>
 
-        <div className="flex flex-wrap items-center justify-between gap-4 border-t border-neutral-200 pt-4">
+        <div className="flex flex-wrap items-center justify-between gap-4 border-t border-[#111110]/10 pt-4">
           <div className="flex flex-wrap gap-5">
-            <label className="inline-flex cursor-pointer items-center gap-2 text-sm font-medium text-neutral-800">
+            <label className="inline-flex cursor-pointer items-center gap-2 text-sm font-medium text-[#111110]">
               <input
                 type="checkbox"
                 checked={editingForm.inStock}
                 onChange={(e) => setEditingForm({ ...editingForm, inStock: e.target.checked })}
-                className="size-4 accent-neutral-900"
+                className="size-4 accent-[#111110]"
               />
               Stok Tersedia
             </label>
-            <label className="inline-flex cursor-pointer items-center gap-2 text-sm font-medium text-neutral-800">
+            <label className="inline-flex cursor-pointer items-center gap-2 text-sm font-medium text-[#111110]">
               <input
                 type="checkbox"
                 checked={editingForm.isActive}
                 onChange={(e) => setEditingForm({ ...editingForm, isActive: e.target.checked })}
-                className="size-4 accent-neutral-900"
+                className="size-4 accent-[#111110]"
               />
               Tampilkan di Katalog Publik
             </label>
@@ -376,14 +376,14 @@ export function ProductManager({ products, canMutate, onFeedback }: ProductManag
             <button
               type="button"
               onClick={() => setEditingForm(null)}
-              className="min-h-10 rounded-md border border-neutral-200 px-4 text-sm font-medium text-neutral-700 hover:border-neutral-400"
+              className="min-h-10 rounded-full border border-[#111110]/15 px-4 text-sm font-medium text-[#3F3D39] hover:border-[#111110] hover:text-[#111110]"
             >
               Batal
             </button>
             <button
               type="submit"
               disabled={isPending || !canMutate}
-              className="min-h-10 rounded-md bg-neutral-900 px-5 text-sm font-medium text-white hover:bg-neutral-800 disabled:cursor-not-allowed disabled:bg-neutral-300 disabled:text-neutral-500"
+              className="min-h-10 rounded-full bg-[#111110] px-5 text-sm font-semibold text-[#F7F7F5] hover:bg-[#353530] disabled:cursor-not-allowed disabled:bg-[#EAE9E4] disabled:text-[#5C5A54]"
             >
               {isPending ? 'Menyimpan...' : 'Simpan Produk'}
             </button>
@@ -397,8 +397,10 @@ export function ProductManager({ products, canMutate, onFeedback }: ProductManag
     <section className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="text-lg font-semibold text-neutral-900">Katalog Produk Affiliate</h2>
-          <p className="text-sm text-neutral-600">
+          <h2 className="text-lg font-bold tracking-[-0.02em] text-[#111110]">
+            Katalog Produk Affiliate
+          </h2>
+          <p className="text-sm text-[#52504A]">
             Ubah stok, harga acuan, tanggal cek, dan link Shopee / TikTok Shop secara instan.
           </p>
         </div>
@@ -408,17 +410,17 @@ export function ProductManager({ products, canMutate, onFeedback }: ProductManag
             onFeedback(null);
             setEditingForm(createEmptyProductForm());
           }}
-          className="inline-flex min-h-9 items-center gap-1.5 rounded-md bg-neutral-900 px-3.5 text-sm font-medium text-white hover:bg-neutral-800"
+          className="inline-flex min-h-9 items-center gap-1.5 rounded-full bg-[#111110] px-4 text-sm font-semibold text-[#F7F7F5] hover:bg-[#353530]"
         >
           <Plus className="size-4" aria-hidden="true" />
           Tambah Produk Baru
         </button>
       </div>
 
-      <div className="overflow-x-auto rounded-lg border border-neutral-200 bg-white">
+      <div className="overflow-x-auto rounded-2xl border border-[#111110]/10 bg-white">
         <table className="w-full border-collapse text-left text-sm">
           <thead>
-            <tr className="border-b border-neutral-200 bg-neutral-50 text-xs font-semibold uppercase tracking-wide text-neutral-500">
+            <tr className="border-b border-[#111110]/10 bg-[#F1F0EC] font-mono text-xs font-semibold uppercase tracking-wide text-[#5C5A54]">
               <th className="px-4 py-3">Produk</th>
               <th className="px-4 py-3">Kategori</th>
               <th className="px-4 py-3">Harga Acuan</th>
@@ -427,20 +429,20 @@ export function ProductManager({ products, canMutate, onFeedback }: ProductManag
               <th className="px-4 py-3 text-right">Aksi</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-neutral-200">
+          <tbody className="divide-y divide-[#111110]/8">
             {products.map((product) => (
-              <tr key={product.id} className="hover:bg-neutral-50">
+              <tr key={product.id} className="hover:bg-[#F7F7F5]">
                 <td className="px-4 py-3">
-                  <p className="font-medium text-neutral-900">{product.name}</p>
-                  <p className="mt-0.5 font-mono text-xs text-neutral-500">{product.id}</p>
+                  <p className="font-semibold text-[#111110]">{product.name}</p>
+                  <p className="mt-0.5 font-mono text-xs text-[#66645E]">{product.id}</p>
                 </td>
-                <td className="px-4 py-3 text-neutral-700">
+                <td className="px-4 py-3 text-[#3F3D39]">
                   {CATEGORIES[product.category].label}
                 </td>
-                <td className="px-4 py-3 font-semibold tabular-nums text-neutral-900">
+                <td className="px-4 py-3 font-mono font-semibold tabular-nums text-[#111110]">
                   {product.priceLabel}
                 </td>
-                <td className="px-4 py-3 tabular-nums text-neutral-600">
+                <td className="px-4 py-3 font-mono text-xs tabular-nums text-[#52504A]">
                   {formatDate(product.lastChecked)}
                 </td>
                 <td className="px-4 py-3">
@@ -448,7 +450,7 @@ export function ProductManager({ products, canMutate, onFeedback }: ProductManag
                     type="button"
                     disabled={isPending || !canMutate}
                     onClick={() => handleToggleStock(product)}
-                    className={`inline-flex items-center rounded-md border px-2.5 py-1 text-xs font-semibold transition-colors disabled:opacity-50 ${
+                    className={`inline-flex items-center rounded-full border px-2.5 py-1 text-xs font-semibold transition-colors disabled:opacity-50 ${
                       product.inStock
                         ? 'border-emerald-200 bg-emerald-50 text-emerald-800 hover:bg-emerald-100'
                         : 'border-red-200 bg-red-50 text-red-700 hover:bg-red-100'
@@ -466,7 +468,7 @@ export function ProductManager({ products, canMutate, onFeedback }: ProductManag
                         setEditingForm(toFormInput(product));
                       }}
                       aria-label={`Edit ${product.name}`}
-                      className="rounded-md border border-neutral-200 p-1.5 text-neutral-600 hover:border-neutral-400 hover:text-neutral-900"
+                      className="rounded-lg border border-[#111110]/12 p-1.5 text-[#52504A] hover:border-[#111110] hover:text-[#111110]"
                     >
                       <Pencil className="size-4" aria-hidden="true" />
                     </button>
@@ -475,7 +477,7 @@ export function ProductManager({ products, canMutate, onFeedback }: ProductManag
                       disabled={isPending || !canMutate}
                       onClick={() => handleDelete(product)}
                       aria-label={`Hapus ${product.name}`}
-                      className="rounded-md border border-neutral-200 p-1.5 text-neutral-600 hover:border-red-300 hover:text-red-700 disabled:opacity-50"
+                      className="rounded-lg border border-[#111110]/12 p-1.5 text-[#52504A] hover:border-red-300 hover:text-red-700 disabled:opacity-50"
                     >
                       <Trash2 className="size-4" aria-hidden="true" />
                     </button>

@@ -18,14 +18,14 @@ export function SiteShell({ navbar, footer, children }: SiteShellProps) {
   );
 
   if (isAdmin) {
-    return <div className="min-h-screen bg-neutral-50 text-neutral-900">{children}</div>;
+    return <div className="min-h-screen bg-[#F7F7F5] text-[#111110]">{children}</div>;
   }
 
   return (
     <>
       {isArticleDetail && <ReadingProgressBar />}
       {navbar}
-      <div className="bg-tech-grid flex-1 text-slate-100">{children}</div>
+      <div className="flex flex-1 flex-col bg-[#F7F7F5] text-[#111110]">{children}</div>
       {footer}
     </>
   );

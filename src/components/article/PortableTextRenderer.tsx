@@ -34,7 +34,7 @@ function InlineAffiliateCards({
 
   return (
     <div className="not-prose my-7 space-y-3">
-      {note && <p className="text-sm font-medium text-slate-300">{note}</p>}
+      {note && <p className="text-sm font-medium text-[#52504A]">{note}</p>}
       <div className={`grid gap-4 ${validProductIds.length > 1 ? 'sm:grid-cols-2' : ''}`}>
         {validProductIds.map((id) => (
           <ProductVerdictCard key={id} productId={id} />
@@ -91,7 +91,7 @@ export async function PortableTextRenderer({
   const autoCtaIndex = hasManualCta ? -1 : findSecondH2Index(blocks);
 
   return (
-    <div className="prose prose-invert max-w-none prose-headings:scroll-mt-20 prose-headings:font-bold prose-headings:tracking-[-0.02em] prose-headings:text-white prose-h2:border-b prose-h2:border-[#1E293B] prose-h2:pb-2.5 prose-p:leading-[1.75] prose-p:text-slate-300 prose-li:leading-[1.7] prose-li:text-slate-300 prose-strong:text-white prose-a:text-[#00F0FF] prose-a:underline-offset-4">
+    <div className="prose prose-neutral max-w-none prose-headings:scroll-mt-24 prose-headings:font-bold prose-headings:tracking-[-0.025em] prose-headings:text-[#111110] prose-h2:border-b prose-h2:border-[#111110]/10 prose-h2:pb-2.5 prose-p:leading-[1.8] prose-p:text-[#3F3D39] prose-li:leading-[1.75] prose-li:text-[#3F3D39] prose-strong:text-[#111110] prose-a:text-[#111110] prose-a:underline prose-a:decoration-[#111110]/30 prose-a:underline-offset-4 hover:prose-a:decoration-[#111110]">
       {blocks.map((block, index) => {
         if (block.type === 'h2') {
           return (
@@ -125,7 +125,7 @@ export async function PortableTextRenderer({
         if (block.type === 'image') {
           return (
             <figure key={`img-${index}`} className="not-prose my-7">
-              <div className="overflow-hidden rounded-2xl border border-[#1E293B] bg-[#0D1321]">
+              <div className="overflow-hidden rounded-2xl border border-[#111110]/10 bg-[#EAE9E4]">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={block.url}
@@ -135,7 +135,7 @@ export async function PortableTextRenderer({
                 />
               </div>
               {block.alt && (
-                <figcaption className="mt-2.5 text-center font-mono text-xs text-slate-400">
+                <figcaption className="mt-2.5 text-center font-mono text-xs text-[#66645E]">
                   {block.alt}
                 </figcaption>
               )}
@@ -147,8 +147,8 @@ export async function PortableTextRenderer({
           const isExternal = /^https?:\/\//i.test(block.url);
           const styleClass =
             block.style === 'outline'
-              ? 'border border-[#1E293B] bg-[#111827] text-white hover:border-[#00F0FF] hover:text-[#00F0FF]'
-              : 'bg-[#00F0FF] text-[#0A0E17] hover:bg-[#33F3FF]';
+              ? 'border border-[#111110]/15 bg-white text-[#111110] hover:border-[#111110] hover:bg-[#F1F0EC]'
+              : 'bg-[#111110] text-[#F7F7F5] hover:opacity-85';
 
           return (
             <div key={`btn-${index}`} className="not-prose my-6">
@@ -156,7 +156,7 @@ export async function PortableTextRenderer({
                 href={block.url}
                 target={isExternal ? '_blank' : undefined}
                 rel={isExternal ? 'noopener noreferrer nofollow' : undefined}
-                className={`group/btn inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg px-5 text-sm font-semibold transition-all duration-300 hover:-translate-y-0.5 active:scale-[0.98] sm:w-auto ${styleClass}`}
+                className={`group/btn inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full px-5 text-sm font-semibold transition-all duration-300 active:scale-[0.98] sm:w-auto ${styleClass}`}
               >
                 <span>{block.label}</span>
                 {isExternal && (
@@ -188,7 +188,7 @@ export async function PortableTextRenderer({
           return (
             <div key={`spec-${index}`} className="not-prose my-7 space-y-3">
               {block.title && (
-                <h3 className="text-base font-bold tracking-[-0.015em] text-white">
+                <h3 className="text-base font-bold tracking-[-0.015em] text-[#111110]">
                   {block.title}
                 </h3>
               )}
@@ -203,15 +203,15 @@ export async function PortableTextRenderer({
           return (
             <div
               key={`spotlight-${index}`}
-              className="not-prose my-7 space-y-3 rounded-2xl border border-[#1E293B] bg-[#131B2E] p-5"
+              className="not-prose my-7 space-y-3 rounded-3xl border border-[#111110]/10 bg-[#F1F0EC] p-5 sm:p-6"
             >
               {block.badge && (
-                <p className="font-mono text-xs font-semibold uppercase tracking-wide text-[#39FF14]">
+                <p className="inline-block rounded-full bg-white px-3 py-1 font-mono text-[11px] font-semibold uppercase tracking-wider text-[#111110]">
                   {block.badge}
                 </p>
               )}
               {block.summary && (
-                <p className="text-sm leading-relaxed text-slate-300">{block.summary}</p>
+                <p className="text-sm leading-relaxed text-[#52504A]">{block.summary}</p>
               )}
               <ProductVerdictCard productId={block.productId} />
             </div>

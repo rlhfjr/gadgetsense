@@ -7,10 +7,10 @@ export function DisclosureBox({ className = '' }: DisclosureBoxProps) {
     <aside
       role="note"
       aria-label="Pengungkapan link afiliasi"
-      className={`rounded-2xl border border-[#1E293B] bg-[#0D1321]/90 px-5 py-4 text-xs leading-relaxed text-slate-400 sm:text-sm ${className}`}
+      className={`rounded-2xl border border-[#111110]/10 bg-[#F1F0EC] px-5 py-4 text-xs leading-relaxed text-[#52504A] sm:px-6 sm:py-5 sm:text-sm ${className}`}
     >
       <p>
-        <span className="font-semibold text-white">Pengungkapan:</span> Link Shopee dan TikTok
+        <span className="font-semibold text-[#111110]">Pengungkapan:</span> Link Shopee dan TikTok
         Shop di halaman ini adalah link afiliasi. Jika kamu membeli lewat link tersebut, GadgetSense
         bisa mendapat komisi tanpa biaya tambahan untukmu. Komisi tidak memengaruhi penilaian kami.
       </p>

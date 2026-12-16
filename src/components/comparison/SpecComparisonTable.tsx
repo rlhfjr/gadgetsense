@@ -38,8 +38,8 @@ function buildRows(products: AffiliateProduct[]): ComparisonRow[] {
 const HIDE_WHEN_DIFF_ONLY = 'group-has-[input:checked]/compare:hidden';
 const SHOW_WHEN_DIFF_ONLY = 'hidden group-has-[input:checked]/compare:table-row';
 
-const STICKY_CELL =
-  'sticky left-0 z-10 w-32 min-w-32 border-r border-[#1E293B] bg-[#111827] px-3.5 py-3 text-left align-top transition-colors sm:w-44 sm:min-w-44';
+const STICKY_CELL_BASE =
+  'sticky left-0 z-10 w-32 min-w-32 border-r border-[#111110]/10 px-3.5 py-3 text-left align-top transition-colors sm:w-44 sm:min-w-44';
 const VALUE_CELL = 'min-w-44 px-4 py-3 align-top tabular-nums';
 
 export async function SpecComparisonTable({
@@ -56,24 +56,24 @@ export async function SpecComparisonTable({
   return (
     <div className="group/compare">
       <div className="mb-3.5 flex justify-end">
-        <label className="inline-flex cursor-pointer select-none items-center gap-2.5 rounded-full border border-[#1E293B] bg-[#111827] px-3.5 py-1.5 font-mono text-xs text-slate-300 transition-colors hover:border-slate-600 hover:text-white">
+        <label className="inline-flex cursor-pointer select-none items-center gap-2.5 rounded-full border border-[#111110]/12 bg-white px-3.5 py-1.5 font-mono text-xs text-[#3F3D39] transition-colors hover:border-[#111110]/30 hover:text-[#111110]">
           <input type="checkbox" role="switch" className="peer sr-only" />
           <span
             aria-hidden="true"
-            className="relative h-5 w-9 shrink-0 rounded-full bg-slate-700 transition-colors duration-300 peer-checked:bg-[#00F0FF] peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-[#00F0FF] after:absolute after:top-0.5 after:left-0.5 after:size-4 after:rounded-full after:bg-white after:transition-transform after:duration-300 peer-checked:after:translate-x-4"
+            className="relative h-5 w-9 shrink-0 rounded-full bg-[#EAE9E4] transition-colors duration-300 peer-checked:bg-[#111110] peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-[#111110] after:absolute after:top-0.5 after:left-0.5 after:size-4 after:rounded-full after:bg-white after:transition-transform after:duration-300 peer-checked:after:translate-x-4"
           />
           Hanya tampilkan yang berbeda
         </label>
       </div>
 
-      <div className="overflow-x-auto rounded-2xl border border-[#1E293B] bg-[#111827]">
+      <div className="overflow-x-auto rounded-3xl border border-[#111110]/10 bg-white">
         <table className="w-full border-separate border-spacing-0 text-sm">
           <caption className="sr-only">{caption}</caption>
           <thead>
-            <tr className="bg-[#0D1321]/75">
+            <tr className="bg-[#F1F0EC]">
               <th
                 scope="col"
-                className={`${STICKY_CELL} border-b bg-[#0D1321] font-mono text-xs uppercase tracking-wider text-slate-400`}
+                className={`${STICKY_CELL_BASE} border-b border-[#111110]/10 bg-[#F1F0EC] font-mono text-xs uppercase tracking-wider text-[#5C5A54]`}
               >
                 Spesifikasi
               </th>
@@ -81,7 +81,7 @@ export async function SpecComparisonTable({
                 <th
                   key={product.id}
                   scope="col"
-                  className="min-w-44 border-b border-[#1E293B] px-4 py-3 text-left align-bottom font-semibold tracking-[-0.01em] text-white"
+                  className="min-w-44 border-b border-[#111110]/10 px-4 py-3 text-left align-bottom font-semibold tracking-[-0.01em] text-[#111110]"
                 >
                   {product.name}
                 </th>
@@ -93,21 +93,23 @@ export async function SpecComparisonTable({
             {rows.map((row) => (
               <tr
                 key={row.key}
-                className={`group/row transition-colors hover:bg-white/[0.025] ${
+                className={`group/row transition-colors hover:bg-[#F7F7F5] ${
                   row.isSame ? HIDE_WHEN_DIFF_ONLY : ''
                 }`}
               >
                 <th
                   scope="row"
-                  className={`${STICKY_CELL} border-b font-medium text-slate-400 group-hover/row:bg-[#151E32]`}
+                  className={`${STICKY_CELL_BASE} border-b border-[#111110]/8 bg-white font-medium text-[#5C5A54] group-hover/row:bg-[#F7F7F5]`}
                 >
                   {row.label}
                 </th>
                 {row.values.map((value, index) => (
                   <td
                     key={products[index].id}
-                    className={`${VALUE_CELL} border-b border-[#1E293B] ${
-                      row.key === 'price' ? 'font-mono font-semibold text-[#FF9E00]' : 'text-slate-200'
+                    className={`${VALUE_CELL} border-b border-[#111110]/8 ${
+                      row.key === 'price'
+                        ? 'font-mono font-bold text-[#111110]'
+                        : 'text-[#3F3D39]'
                     }`}
                   >
                     {value}
@@ -117,7 +119,7 @@ export async function SpecComparisonTable({
             ))}
             {!hasDifferences && (
               <tr className={SHOW_WHEN_DIFF_ONLY}>
-                <td colSpan={products.length + 1} className="px-4 py-5 text-center text-slate-400">
+                <td colSpan={products.length + 1} className="px-4 py-5 text-center text-[#5C5A54]">
                   Semua spesifikasi yang dibandingkan sama.
                 </td>
               </tr>
@@ -126,7 +128,10 @@ export async function SpecComparisonTable({
 
           <tfoot>
             <tr>
-              <th scope="row" className={`${STICKY_CELL} font-medium text-slate-400`}>
+              <th
+                scope="row"
+                className={`${STICKY_CELL_BASE} bg-white font-medium text-[#5C5A54]`}
+              >
                 Beli
               </th>
               {products.map((product) => {

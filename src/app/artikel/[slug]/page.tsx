@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { ArrowUpRight } from 'lucide-react';
+import { ArrowUpRight, Minus, Plus } from 'lucide-react';
 import { DisclosureBox } from '@/components/affiliate/DisclosureBox';
 import { ProductVerdictCard } from '@/components/affiliate/ProductVerdictCard';
 import { StickyMobileBar } from '@/components/affiliate/StickyMobileBar';
@@ -132,60 +132,60 @@ export default async function ArticlePage({ params }: PageProps<'/artikel/[slug]
         }}
       />
       <article
-        className={`mx-auto w-full max-w-3xl px-4 pt-7 sm:px-6 sm:pt-12 ${
+        className={`mx-auto w-full max-w-3xl px-4 pt-8 sm:px-6 sm:pt-12 ${
           validProductIds.length > 0 ? 'pb-28 md:pb-14' : 'pb-14'
         }`}
       >
-        <nav aria-label="Breadcrumb" className="hero-fade font-mono text-xs text-slate-400">
+        <nav aria-label="Breadcrumb" className="hero-fade font-mono text-xs text-[#66645E]">
           <ol className="flex flex-wrap items-center gap-1.5">
             <li>
-              <Link href="/" className="transition-colors hover:text-[#00F0FF]">
+              <Link href="/" className="transition-colors hover:text-[#111110]">
                 Beranda
               </Link>
             </li>
-            <li aria-hidden="true" className="text-slate-600">
+            <li aria-hidden="true" className="text-[#89867E]">
               /
             </li>
             <li>
               <Link
                 href={`/kategori/${article.category}`}
-                className="transition-colors hover:text-[#00F0FF]"
+                className="transition-colors hover:text-[#111110]"
               >
                 {categoryMeta.label}
               </Link>
             </li>
-            <li aria-hidden="true" className="text-slate-600">
+            <li aria-hidden="true" className="text-[#89867E]">
               /
             </li>
-            <li className="text-slate-200">{ARTICLE_TYPE_LABEL[article.articleType]}</li>
+            <li className="font-medium text-[#111110]">{ARTICLE_TYPE_LABEL[article.articleType]}</li>
           </ol>
         </nav>
 
-        <header className="mt-5 border-b border-[#1E293B] pb-7">
+        <header className="mt-5 border-b border-[#111110]/10 pb-8">
           <div className="hero-fade flex flex-wrap items-center gap-2">
             <span
-              className={`rounded border px-2 py-0.5 font-mono text-[11px] font-semibold uppercase tracking-wider ${CATEGORY_BADGE_CLASS[article.category]}`}
+              className={`rounded-full border px-2.5 py-0.5 font-mono text-[11px] font-semibold uppercase tracking-wider ${CATEGORY_BADGE_CLASS[article.category]}`}
             >
               {categoryMeta.label}
             </span>
-            <span className="font-mono text-xs uppercase tracking-wider text-slate-400">
+            <span className="font-mono text-xs uppercase tracking-wider text-[#66645E]">
               {ARTICLE_TYPE_LABEL[article.articleType]}
             </span>
           </div>
-          <h1 className="mt-4 text-2xl font-bold leading-[1.15] tracking-[-0.03em] text-white sm:text-4xl">
+          <h1 className="mt-4 text-3xl font-bold leading-[1.12] tracking-[-0.035em] text-[#111110] sm:text-4xl">
             <span style={{ animationDelay: '70ms' }} className="hero-rise">
               {article.title}
             </span>
           </h1>
           <p
             style={{ animationDelay: '150ms' }}
-            className="hero-fade mt-4 text-base leading-[1.7] text-slate-300"
+            className="hero-fade mt-4 text-base leading-[1.75] text-[#52504A]"
           >
             {article.excerpt}
           </p>
           <p
             style={{ animationDelay: '220ms' }}
-            className="hero-fade mt-4 font-mono text-xs tabular-nums text-slate-400"
+            className="hero-fade mt-4 font-mono text-xs tabular-nums text-[#66645E]"
           >
             TERBIT <time dateTime={article.publishedAt}>{formatDate(article.publishedAt)}</time> ·
             DIPERBARUI <time dateTime={article.updatedAt}>{formatDate(article.updatedAt)}</time>
@@ -195,7 +195,7 @@ export default async function ArticlePage({ params }: PageProps<'/artikel/[slug]
         {article.coverImage && (
           <div
             style={{ animationDelay: '140ms' }}
-            className="hero-fade relative mt-7 aspect-[16/9] overflow-hidden rounded-2xl border border-[#1E293B] bg-[#0D1321] shadow-xl"
+            className="hero-fade relative mt-8 aspect-[16/9] overflow-hidden rounded-3xl border border-[#111110]/10 bg-[#EAE9E4]"
           >
             <ArticleImage
               src={article.coverImage}
@@ -207,7 +207,7 @@ export default async function ArticlePage({ params }: PageProps<'/artikel/[slug]
         )}
 
         {validProductIds.length > 0 && (
-          <section aria-label="Ringkasan produk utama" className="mt-7">
+          <section aria-label="Ringkasan produk utama" className="mt-8">
             <div className={`grid gap-4 ${validProductIds.length > 1 ? 'sm:grid-cols-2' : ''}`}>
               {validProductIds.map((id) => (
                 <ProductVerdictCard key={id} productId={id} />
@@ -217,23 +217,25 @@ export default async function ArticlePage({ params }: PageProps<'/artikel/[slug]
         )}
 
         {(article.pros.length > 0 || article.cons.length > 0) && (
-          <section aria-label="Kelebihan dan kekurangan" className="mt-7">
+          <section aria-label="Kelebihan dan kekurangan" className="mt-8">
             <SpotlightCard
-              className={`grid gap-5 rounded-2xl border border-[#1E293B] bg-[#111827] p-5 sm:p-6 ${
+              className={`grid gap-6 rounded-3xl border border-[#111110]/10 bg-white p-6 ${
                 article.pros.length > 0 && article.cons.length > 0 ? 'sm:grid-cols-2' : ''
               }`}
             >
               {article.pros.length > 0 && (
                 <div>
-                  <h2 className="flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-wider text-[#39FF14]">
-                    <span className="size-1.5 rounded-full bg-[#39FF14]" aria-hidden="true" />
+                  <h2 className="flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-wider text-[#111110]">
+                    <span className="flex size-5 items-center justify-center rounded-full bg-[#111110] text-[#F7F7F5]">
+                      <Plus className="size-3" aria-hidden="true" />
+                    </span>
                     Kelebihan
                   </h2>
-                  <ul className="mt-3 space-y-2 text-sm leading-relaxed text-slate-300">
+                  <ul className="mt-3.5 space-y-2.5 text-sm leading-relaxed text-[#3F3D39]">
                     {article.pros.map((item, idx) => (
                       <li key={`${idx}-${item}`} className="flex items-start gap-2.5">
                         <span
-                          className="mt-2 size-1 shrink-0 rounded-full bg-[#39FF14]/80"
+                          className="mt-2 size-1.5 shrink-0 rounded-full bg-[#111110]"
                           aria-hidden="true"
                         />
                         <span>{item}</span>
@@ -244,15 +246,17 @@ export default async function ArticlePage({ params }: PageProps<'/artikel/[slug]
               )}
               {article.cons.length > 0 && (
                 <div>
-                  <h2 className="flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-wider text-[#FF9E00]">
-                    <span className="size-1.5 rounded-full bg-[#FF9E00]" aria-hidden="true" />
+                  <h2 className="flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-wider text-[#5C5A54]">
+                    <span className="flex size-5 items-center justify-center rounded-full border border-[#111110]/15 bg-[#F1F0EC] text-[#52504A]">
+                      <Minus className="size-3" aria-hidden="true" />
+                    </span>
                     Kekurangan
                   </h2>
-                  <ul className="mt-3 space-y-2 text-sm leading-relaxed text-slate-300">
+                  <ul className="mt-3.5 space-y-2.5 text-sm leading-relaxed text-[#52504A]">
                     {article.cons.map((item, idx) => (
                       <li key={`${idx}-${item}`} className="flex items-start gap-2.5">
                         <span
-                          className="mt-2 size-1 shrink-0 rounded-full bg-[#FF9E00]/80"
+                          className="mt-2 size-1.5 shrink-0 rounded-full bg-[#77746C]"
                           aria-hidden="true"
                         />
                         <span>{item}</span>
@@ -265,7 +269,7 @@ export default async function ArticlePage({ params }: PageProps<'/artikel/[slug]
           </section>
         )}
 
-        <div className="mt-9">
+        <div className="mt-10">
           <PortableTextRenderer
             blocks={article.body}
             featuredProductIds={validProductIds}
@@ -276,7 +280,7 @@ export default async function ArticlePage({ params }: PageProps<'/artikel/[slug]
           <section aria-labelledby="spesifikasi-ringkas" className="mt-12">
             <h2
               id="spesifikasi-ringkas"
-              className="text-lg font-bold tracking-[-0.02em] text-white sm:text-xl"
+              className="text-xl font-bold tracking-[-0.025em] text-[#111110] sm:text-2xl"
             >
               Perbandingan Spesifikasi
             </h2>
@@ -288,14 +292,14 @@ export default async function ArticlePage({ params }: PageProps<'/artikel/[slug]
 
         {validProductIds.length > 0 && (
           <section aria-labelledby="cek-harga-terbaru" className="mt-12">
-            <SpotlightCard className="rounded-2xl border border-[#1E293B] bg-[#131B2E] p-5 sm:p-6">
+            <SpotlightCard className="rounded-3xl border border-[#111110]/10 bg-[#F1F0EC] p-6 sm:p-7">
               <h2
                 id="cek-harga-terbaru"
-                className="text-lg font-bold tracking-[-0.02em] text-white"
+                className="text-xl font-bold tracking-[-0.025em] text-[#111110]"
               >
                 Cek Harga &amp; Stok Terbaru
               </h2>
-              <p className="mt-1.5 text-sm leading-relaxed text-slate-300">
+              <p className="mt-1.5 text-sm leading-relaxed text-[#52504A]">
                 Bandingkan ketersediaan stok dan promo terbaru sebelum memutuskan membeli.
               </p>
               <div
@@ -312,38 +316,38 @@ export default async function ArticlePage({ params }: PageProps<'/artikel/[slug]
         <DisclosureBox className="mt-10" />
 
         {relatedArticles.length > 0 && (
-          <section aria-labelledby="artikel-terkait" className="mt-12 border-t border-[#1E293B] pt-9">
+          <section aria-labelledby="artikel-terkait" className="mt-12 border-t border-[#111110]/10 pt-10">
             <h2
               id="artikel-terkait"
-              className="text-lg font-bold tracking-[-0.02em] text-white sm:text-xl"
+              className="text-xl font-bold tracking-[-0.025em] text-[#111110] sm:text-2xl"
             >
               Artikel Terkait
             </h2>
             <ul className="mt-5 grid gap-4 sm:grid-cols-2">
               {relatedArticles.map((related) => (
                 <li key={related.slug}>
-                  <SpotlightCard className="card-lift group flex h-full flex-col justify-between rounded-2xl border border-[#1E293B] bg-[#111827] p-5 hover:border-[#00F0FF]/45">
+                  <SpotlightCard className="card-lift group flex h-full flex-col justify-between rounded-3xl border border-[#111110]/10 bg-white p-5 hover:border-[#111110]/25">
                     <div>
-                      <p className="font-mono text-xs font-medium uppercase tracking-wide text-slate-400">
+                      <p className="font-mono text-xs font-medium uppercase tracking-wide text-[#66645E]">
                         {ARTICLE_TYPE_LABEL[related.articleType]} ·{' '}
                         {CATEGORIES[related.category].label}
                       </p>
-                      <h3 className="mt-2 text-base font-semibold leading-snug tracking-[-0.015em] text-white">
+                      <h3 className="mt-2.5 text-base font-bold leading-snug tracking-[-0.02em] text-[#111110]">
                         <Link
                           href={`/artikel/${related.slug}`}
-                          className="transition-colors group-hover:text-[#00F0FF]"
+                          className="transition-opacity group-hover:opacity-75"
                         >
                           {related.title}
                         </Link>
                       </h3>
-                      <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-slate-300">
+                      <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-[#52504A]">
                         {related.excerpt}
                       </p>
                     </div>
-                    <div className="mt-4 flex justify-end border-t border-[#1E293B] pt-3">
+                    <div className="mt-4 flex justify-end border-t border-[#111110]/8 pt-3.5">
                       <Link
                         href={`/artikel/${related.slug}`}
-                        className="inline-flex items-center gap-1 font-mono text-[11px] font-semibold uppercase tracking-wider text-slate-300 transition-colors group-hover:text-[#00F0FF]"
+                        className="inline-flex items-center gap-1 font-mono text-[11px] font-semibold uppercase tracking-wider text-[#111110]"
                       >
                         <span>Baca</span>
                         <ArrowUpRight

@@ -25,9 +25,9 @@ export const CATEGORIES: Readonly<Record<GadgetCategory, CategoryMeta>> = {
 };
 
 export const CATEGORY_BADGE_CLASS: Readonly<Record<GadgetCategory, string>> = {
-  hp: 'border-[#00F0FF]/40 bg-[#00F0FF]/10 text-[#00F0FF]',
-  tablet: 'border-[#39FF14]/40 bg-[#39FF14]/10 text-[#39FF14]',
-  laptop: 'border-[#FF9E00]/40 bg-[#FF9E00]/10 text-[#FF9E00]',
+  hp: 'border-[#111110]/15 bg-[#F1F0EC] text-[#111110]',
+  tablet: 'border-[#111110]/15 bg-[#EAE9E4] text-[#111110]',
+  laptop: 'border-[#111110]/20 bg-white text-[#111110]',
 };
 
 export const CATEGORY_SLUGS = Object.keys(CATEGORIES) as GadgetCategory[];

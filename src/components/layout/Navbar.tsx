@@ -37,24 +37,24 @@ export function Navbar() {
   };
 
   return (
-    <header className="sticky top-0 z-30 border-b border-[#1E293B]/90 bg-[#0A0E17]/88 backdrop-blur-md">
-      <div className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
+    <header className="sticky top-0 z-30 border-b border-[#111110]/10 bg-[#F7F7F5]/95 backdrop-blur-sm">
+      <div className="mx-auto flex h-16 w-full max-w-[1200px] items-center justify-between gap-4 px-4 sm:h-[72px] sm:px-6 lg:px-8">
         <Link
           href="/"
           onClick={() => setMenuOpen(false)}
-          className="group flex items-center gap-2.5 whitespace-nowrap text-base font-bold tracking-[-0.02em] text-white transition-opacity duration-300 hover:opacity-85"
+          className="group inline-flex items-center gap-2.5 whitespace-nowrap text-base font-bold tracking-[-0.03em] text-[#111110] transition-opacity duration-300 hover:opacity-75"
         >
-          <Image
-            src="/logo-mark.png"
-            alt="Logo GadgetSense"
-            width={28}
-            height={28}
-            priority
-            className="size-7 shrink-0 object-contain transition-transform duration-300 group-hover:scale-105"
-          />
-          <span>
-            GADGET<span className="text-[#00F0FF]">SENSE</span>
+          <span className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-[#111110] p-1 transition-transform duration-300 group-hover:scale-105">
+            <Image
+              src="/logo-mark.png"
+              alt="Logo GadgetSense"
+              width={24}
+              height={24}
+              priority
+              className="size-5 object-contain"
+            />
           </span>
+          <span>GadgetSense</span>
         </Link>
 
         <nav aria-label="Kategori utama" className="hidden items-center gap-7 md:flex">
@@ -65,8 +65,8 @@ export function Navbar() {
                 key={item.href}
                 href={item.href}
                 aria-current={active ? 'page' : undefined}
-                className={`nav-underline py-1 font-mono text-xs font-semibold uppercase tracking-wider transition-colors duration-200 ${
-                  active ? 'text-white' : 'text-slate-400 hover:text-white'
+                className={`nav-underline py-1 text-[13.5px] font-medium transition-colors duration-200 ${
+                  active ? 'text-[#111110]' : 'text-[#5C5A54] hover:text-[#111110]'
                 }`}
               >
                 {item.label}
@@ -78,12 +78,12 @@ export function Navbar() {
         <div className="hidden items-center md:flex">
           <Link
             href="/kategori/hp"
-            className="group inline-flex h-9 items-center gap-1.5 rounded-full border border-[#1E293B] bg-[#111827] px-3.5 font-mono text-[11px] font-semibold uppercase tracking-wider text-slate-200 transition-all duration-300 hover:border-[#00F0FF]/60 hover:bg-[#131B2E] hover:text-[#00F0FF]"
+            className="group inline-flex h-9 items-center gap-1.5 rounded-full bg-[#111110] px-4 text-xs font-semibold text-[#F7F7F5] transition-opacity duration-300 hover:opacity-85"
           >
             <span>Katalog Gear</span>
             <ArrowUpRight
               aria-hidden="true"
-              className="size-3.5 text-slate-400 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#00F0FF]"
+              className="size-3.5 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
             />
           </Link>
         </div>
@@ -94,16 +94,20 @@ export function Navbar() {
           aria-expanded={menuOpen}
           aria-controls="mobile-navigation"
           onClick={() => setMenuOpen((prev) => !prev)}
-          className="flex size-10 items-center justify-center rounded-full border border-[#1E293B] bg-[#111827] text-slate-200 transition-colors hover:border-[#00F0FF]/50 hover:text-white md:hidden"
+          className="flex size-10 items-center justify-center rounded-full border border-[#111110]/14 bg-white text-[#111110] transition-colors hover:border-[#111110] md:hidden"
         >
-          {menuOpen ? <X className="size-4" aria-hidden="true" /> : <Menu className="size-4" aria-hidden="true" />}
+          {menuOpen ? (
+            <X className="size-4" aria-hidden="true" />
+          ) : (
+            <Menu className="size-4" aria-hidden="true" />
+          )}
         </button>
       </div>
 
       {menuOpen && (
         <div
           id="mobile-navigation"
-          className="hero-fade border-t border-[#1E293B] bg-[#0D1321]/98 px-4 py-4 backdrop-blur-md md:hidden"
+          className="hero-fade border-t border-[#111110]/10 bg-[#F7F7F5] px-4 py-4 md:hidden"
         >
           <nav aria-label="Navigasi mobile" className="grid grid-cols-2 gap-2">
             {NAV_LINKS.map((item) => {
@@ -114,10 +118,10 @@ export function Navbar() {
                   href={item.href}
                   onClick={() => setMenuOpen(false)}
                   aria-current={active ? 'page' : undefined}
-                  className={`flex min-h-11 items-center justify-between rounded-xl border px-3.5 font-mono text-xs font-semibold uppercase tracking-wider transition-colors ${
+                  className={`flex min-h-11 items-center justify-between rounded-xl border px-3.5 text-xs font-semibold transition-colors ${
                     active
-                      ? 'border-[#00F0FF]/50 bg-[#00F0FF]/10 text-[#00F0FF]'
-                      : 'border-[#1E293B] bg-[#111827] text-slate-300 hover:border-slate-600 hover:text-white'
+                      ? 'border-[#111110] bg-[#111110] text-[#F7F7F5]'
+                      : 'border-[#111110]/10 bg-white text-[#3F3D39] hover:border-[#111110]/30 hover:text-[#111110]'
                   }`}
                 >
                   <span>{item.label}</span>
@@ -127,18 +131,18 @@ export function Navbar() {
             })}
           </nav>
 
-          <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1.5 border-t border-[#1E293B]/80 pt-3 text-xs text-slate-400">
+          <div className="mt-3 flex flex-wrap gap-x-5 gap-y-1.5 border-t border-[#111110]/10 pt-3 text-xs font-medium text-[#5C5A54]">
             <Link
               href="/disclaimer"
               onClick={() => setMenuOpen(false)}
-              className="transition-colors hover:text-[#00F0FF]"
+              className="transition-colors hover:text-[#111110]"
             >
               Disclaimer
             </Link>
             <Link
               href="/kebijakan-privasi"
               onClick={() => setMenuOpen(false)}
-              className="transition-colors hover:text-[#00F0FF]"
+              className="transition-colors hover:text-[#111110]"
             >
               Kebijakan Privasi
             </Link>

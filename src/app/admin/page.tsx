@@ -37,7 +37,7 @@ export default function AdminPage() {
   return (
     <Suspense
       fallback={
-        <main className="mx-auto w-full max-w-6xl px-4 py-12 text-sm text-neutral-500">
+        <main className="mx-auto w-full max-w-6xl px-4 py-12 text-sm text-[#66645E]">
           Memuat Dashboard Admin...
         </main>
       }

@@ -2,13 +2,16 @@
 @plugin "@tailwindcss/typography";
 
 @theme inline {
-  --font-sans: var(--font-geist-sans);
+  --font-sans: var(--font-jakarta-sans);
   --font-mono: var(--font-geist-mono);
 }
 
 :root {
   --ease-editorial: cubic-bezier(0.16, 1, 0.3, 1);
-  color-scheme: dark;
+  --surface: #f7f7f5;
+  --ink: #111110;
+  --muted: #66645e;
+  color-scheme: light;
 }
 
 html {
@@ -16,17 +19,12 @@ html {
 }
 
 body {
+  background-color: var(--surface);
+  color: var(--ink);
+  font-family: var(--font-jakarta-sans), -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-}
-
-.bg-tech-grid {
-  background-color: #0a0e17;
-  background-image:
-    radial-gradient(ellipse 80% 50% at 50% -10%, rgba(0, 240, 255, 0.055), transparent 70%),
-    linear-gradient(to right, rgba(30, 41, 59, 0.3) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(30, 41, 59, 0.3) 1px, transparent 1px);
-  background-size: 100% 100%, 32px 32px, 32px 32px;
+  overflow-x: clip;
 }
 
 /* Navigasi underline halus ala editorial */
@@ -40,10 +38,10 @@ body {
   content: "";
   position: absolute;
   left: 0;
-  bottom: -4px;
+  bottom: -3px;
   width: 100%;
   height: 1.5px;
-  background-color: #00f0ff;
+  background-color: currentColor;
   transform: scaleX(0);
   transform-origin: right;
   transition: transform 0.35s var(--ease-editorial);
@@ -70,7 +68,7 @@ body {
 @keyframes softFade {
   0% {
     opacity: 0;
-    transform: translateY(14px);
+    transform: translateY(16px);
   }
   100% {
     opacity: 1;
@@ -89,26 +87,57 @@ body {
   }
 }
 
+@keyframes pageEnter {
+  0% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+@keyframes marqueeLeft {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes marqueeRight {
+  0% {
+    transform: translateX(-50%);
+  }
+  100% {
+    transform: translateX(0);
+  }
+}
+
 .hero-rise {
   display: inline-block;
-  animation: softRise 0.8s var(--ease-editorial) both;
+  animation: softRise 0.85s var(--ease-editorial) both;
 }
 
 .hero-fade {
-  animation: softFade 0.8s var(--ease-editorial) both;
+  animation: softFade 0.9s var(--ease-editorial) both;
 }
 
 .bar-rise {
   animation: barRise 0.55s var(--ease-editorial) both;
 }
 
+.page-enter {
+  animation: pageEnter 0.45s var(--ease-editorial) both;
+}
+
 /* Scroll reveal (curtain) */
 .curtain-item {
   opacity: 0;
-  transform: translateY(20px);
+  transform: translateY(24px);
   transition:
-    opacity 0.7s var(--ease-editorial),
-    transform 0.7s var(--ease-editorial);
+    opacity 0.85s var(--ease-editorial),
+    transform 0.85s var(--ease-editorial);
 }
 
 .curtain-item.is-shown {
@@ -130,12 +159,20 @@ body {
   z-index: -1;
   pointer-events: none;
   background: radial-gradient(
-    380px circle at var(--x, 50%) var(--y, 50%),
-    rgba(0, 240, 255, 0.075),
-    transparent 62%
+    420px circle at var(--x, 50%) var(--y, 50%),
+    rgba(17, 17, 16, 0.045),
+    transparent 60%
   );
   opacity: 0;
-  transition: opacity 0.35s ease;
+  transition: opacity 0.4s ease;
+}
+
+.spotlight-card.dark::before {
+  background: radial-gradient(
+    420px circle at var(--x, 50%) var(--y, 50%),
+    rgba(247, 247, 245, 0.08),
+    transparent 60%
+  );
 }
 
 @media (hover: hover) {
@@ -144,12 +181,12 @@ body {
   }
 }
 
-/* Elevasi kartu & zoom gambar halus */
+/* Elevasi kartu & zoom gambar halus (tanpa bayangan tebal) */
 .card-lift {
   transition:
     transform 0.55s var(--ease-editorial),
     border-color 0.35s ease,
-    box-shadow 0.55s var(--ease-editorial);
+    background-color 0.35s ease;
 }
 
 .card-media-zoom {
@@ -159,7 +196,6 @@ body {
 @media (hover: hover) {
   .card-lift:hover {
     transform: translateY(-4px);
-    box-shadow: 0 18px 40px -16px rgba(0, 0, 0, 0.65);
   }
 
   .group:hover .card-media-zoom {
@@ -167,23 +203,45 @@ body {
   }
 }
 
-/* Scrollbar halus */
+/* Marquee ekosistem editorial */
+.marquee-mask {
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 10% 90%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 10% 90%, transparent);
+}
+
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: marqueeLeft 38s linear infinite;
+}
+
+.marquee-track.reverse {
+  animation-name: marqueeRight;
+}
+
+@media (hover: hover) {
+  .marquee-mask:hover .marquee-track {
+    animation-play-state: paused;
+  }
+}
+
+/* Scrollbar halus terang */
 ::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
+  width: 5px;
+  height: 5px;
 }
 
 ::-webkit-scrollbar-track {
-  background: #0a0e17;
+  background: #f7f7f5;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #1e293b;
+  background: #c9c7c0;
   border-radius: 999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #334155;
+  background: #111110;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -193,7 +251,9 @@ body {
 
   .hero-rise,
   .hero-fade,
-  .bar-rise {
+  .bar-rise,
+  .page-enter,
+  .marquee-track {
     animation: none !important;
   }
 

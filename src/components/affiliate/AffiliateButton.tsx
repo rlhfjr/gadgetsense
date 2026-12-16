@@ -21,9 +21,9 @@ const PLATFORM_LABEL: Record<AffiliatePlatform, string> = {
 
 const PLATFORM_STYLE: Record<AffiliatePlatform, string> = {
   shopee:
-    'bg-[#ee4d2d] text-white hover:bg-[#ff5938] hover:-translate-y-0.5 active:scale-[0.98] focus-visible:outline-[#ee4d2d]',
+    'bg-[#EE4D2D] text-white hover:bg-[#D94326] active:scale-[0.98] focus-visible:outline-[#EE4D2D]',
   tiktok:
-    'border border-slate-700 bg-[#0A0E17] text-white hover:border-[#00F0FF] hover:bg-[#00F0FF]/10 hover:text-[#00F0FF] hover:-translate-y-0.5 active:scale-[0.98] focus-visible:outline-[#00F0FF]',
+    'bg-[#E02448] text-white hover:bg-[#C81E3F] active:scale-[0.98] focus-visible:outline-[#E02448]',
 };
 
 const SIZE_STYLE: Record<ButtonSize, string> = {
@@ -32,8 +32,9 @@ const SIZE_STYLE: Record<ButtonSize, string> = {
 };
 
 const BASE_STYLE =
-  'group/btn inline-flex items-center justify-center gap-1.5 rounded-lg font-semibold whitespace-nowrap transition-all duration-300';
-const DISABLED_STYLE = 'cursor-not-allowed border border-[#1E293B] bg-[#0D1321] text-slate-500';
+  'group/btn inline-flex items-center justify-center gap-1.5 rounded-xl font-semibold whitespace-nowrap transition-all duration-300';
+const DISABLED_STYLE =
+  'cursor-not-allowed border border-[#111110]/12 bg-[#EAE9E4] text-[#5C5A54]';
 
 function getValidHttpUrl(rawUrl: string | undefined): string | null {
   if (typeof rawUrl !== 'string') return null;
