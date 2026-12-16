@@ -1,12 +1,14 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import { ArrowUpRight } from 'lucide-react';
 import { DisclosureBox } from '@/components/affiliate/DisclosureBox';
 import { ProductVerdictCard } from '@/components/affiliate/ProductVerdictCard';
 import { StickyMobileBar } from '@/components/affiliate/StickyMobileBar';
 import { ArticleImage } from '@/components/article/ArticleImage';
 import { PortableTextRenderer } from '@/components/article/PortableTextRenderer';
 import { SpecComparisonTable } from '@/components/comparison/SpecComparisonTable';
+import { SpotlightCard } from '@/components/motion/SpotlightCard';
 import { CATEGORIES, CATEGORY_BADGE_CLASS } from '@/data/categories';
 import {
   ARTICLE_PLACEHOLDER_SLUG,
@@ -130,30 +132,37 @@ export default async function ArticlePage({ params }: PageProps<'/artikel/[slug]
         }}
       />
       <article
-        className={`mx-auto w-full max-w-3xl px-4 pt-6 sm:pt-10 ${
+        className={`mx-auto w-full max-w-3xl px-4 pt-7 sm:px-6 sm:pt-12 ${
           validProductIds.length > 0 ? 'pb-28 md:pb-14' : 'pb-14'
         }`}
       >
-        <nav aria-label="Breadcrumb" className="font-mono text-xs text-slate-400">
+        <nav aria-label="Breadcrumb" className="hero-fade font-mono text-xs text-slate-400">
           <ol className="flex flex-wrap items-center gap-1.5">
             <li>
-              <Link href="/" className="hover:text-[#00F0FF]">
+              <Link href="/" className="transition-colors hover:text-[#00F0FF]">
                 Beranda
               </Link>
             </li>
-            <li aria-hidden="true">/</li>
+            <li aria-hidden="true" className="text-slate-600">
+              /
+            </li>
             <li>
-              <Link href={`/kategori/${article.category}`} className="hover:text-[#00F0FF]">
+              <Link
+                href={`/kategori/${article.category}`}
+                className="transition-colors hover:text-[#00F0FF]"
+              >
                 {categoryMeta.label}
               </Link>
             </li>
-            <li aria-hidden="true">/</li>
+            <li aria-hidden="true" className="text-slate-600">
+              /
+            </li>
             <li className="text-slate-200">{ARTICLE_TYPE_LABEL[article.articleType]}</li>
           </ol>
         </nav>
 
-        <header className="mt-4 border-b border-[#1E293B] pb-6">
-          <div className="flex flex-wrap items-center gap-2">
+        <header className="mt-5 border-b border-[#1E293B] pb-7">
+          <div className="hero-fade flex flex-wrap items-center gap-2">
             <span
               className={`rounded border px-2 py-0.5 font-mono text-[11px] font-semibold uppercase tracking-wider ${CATEGORY_BADGE_CLASS[article.category]}`}
             >
@@ -163,18 +172,31 @@ export default async function ArticlePage({ params }: PageProps<'/artikel/[slug]
               {ARTICLE_TYPE_LABEL[article.articleType]}
             </span>
           </div>
-          <h1 className="mt-3 text-2xl font-bold tracking-tight text-white sm:text-3xl">
-            {article.title}
+          <h1 className="mt-4 text-2xl font-bold leading-[1.15] tracking-[-0.03em] text-white sm:text-4xl">
+            <span style={{ animationDelay: '70ms' }} className="hero-rise">
+              {article.title}
+            </span>
           </h1>
-          <p className="mt-3 text-base leading-relaxed text-slate-300">{article.excerpt}</p>
-          <p className="mt-3 font-mono text-xs tabular-nums text-slate-400">
+          <p
+            style={{ animationDelay: '150ms' }}
+            className="hero-fade mt-4 text-base leading-[1.7] text-slate-300"
+          >
+            {article.excerpt}
+          </p>
+          <p
+            style={{ animationDelay: '220ms' }}
+            className="hero-fade mt-4 font-mono text-xs tabular-nums text-slate-400"
+          >
             TERBIT <time dateTime={article.publishedAt}>{formatDate(article.publishedAt)}</time> ·
             DIPERBARUI <time dateTime={article.updatedAt}>{formatDate(article.updatedAt)}</time>
           </p>
         </header>
 
         {article.coverImage && (
-          <div className="relative mt-6 aspect-[16/9] overflow-hidden rounded-xl border border-[#1E293B] bg-[#0D1321]">
+          <div
+            style={{ animationDelay: '140ms' }}
+            className="hero-fade relative mt-7 aspect-[16/9] overflow-hidden rounded-2xl border border-[#1E293B] bg-[#0D1321] shadow-xl"
+          >
             <ArticleImage
               src={article.coverImage}
               alt={article.title}
@@ -185,7 +207,7 @@ export default async function ArticlePage({ params }: PageProps<'/artikel/[slug]
         )}
 
         {validProductIds.length > 0 && (
-          <section aria-label="Ringkasan produk utama" className="mt-6">
+          <section aria-label="Ringkasan produk utama" className="mt-7">
             <div className={`grid gap-4 ${validProductIds.length > 1 ? 'sm:grid-cols-2' : ''}`}>
               {validProductIds.map((id) => (
                 <ProductVerdictCard key={id} productId={id} />
@@ -195,40 +217,55 @@ export default async function ArticlePage({ params }: PageProps<'/artikel/[slug]
         )}
 
         {(article.pros.length > 0 || article.cons.length > 0) && (
-          <section
-            aria-label="Kelebihan dan kekurangan"
-            className={`mt-6 grid gap-4 rounded-xl border border-[#1E293B] bg-[#111827] p-4 sm:p-5 ${
-              article.pros.length > 0 && article.cons.length > 0 ? 'sm:grid-cols-2' : ''
-            }`}
-          >
-            {article.pros.length > 0 && (
-              <div>
-                <h2 className="font-mono text-xs font-semibold uppercase tracking-wider text-[#39FF14]">
-                  Kelebihan
-                </h2>
-                <ul className="mt-2.5 list-disc space-y-1.5 pl-4 text-sm text-slate-300">
-                  {article.pros.map((item, idx) => (
-                    <li key={`${idx}-${item}`}>{item}</li>
-                  ))}
-                </ul>
-              </div>
-            )}
-            {article.cons.length > 0 && (
-              <div>
-                <h2 className="font-mono text-xs font-semibold uppercase tracking-wider text-[#FF9E00]">
-                  Kekurangan
-                </h2>
-                <ul className="mt-2.5 list-disc space-y-1.5 pl-4 text-sm text-slate-300">
-                  {article.cons.map((item, idx) => (
-                    <li key={`${idx}-${item}`}>{item}</li>
-                  ))}
-                </ul>
-              </div>
-            )}
+          <section aria-label="Kelebihan dan kekurangan" className="mt-7">
+            <SpotlightCard
+              className={`grid gap-5 rounded-2xl border border-[#1E293B] bg-[#111827] p-5 sm:p-6 ${
+                article.pros.length > 0 && article.cons.length > 0 ? 'sm:grid-cols-2' : ''
+              }`}
+            >
+              {article.pros.length > 0 && (
+                <div>
+                  <h2 className="flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-wider text-[#39FF14]">
+                    <span className="size-1.5 rounded-full bg-[#39FF14]" aria-hidden="true" />
+                    Kelebihan
+                  </h2>
+                  <ul className="mt-3 space-y-2 text-sm leading-relaxed text-slate-300">
+                    {article.pros.map((item, idx) => (
+                      <li key={`${idx}-${item}`} className="flex items-start gap-2.5">
+                        <span
+                          className="mt-2 size-1 shrink-0 rounded-full bg-[#39FF14]/80"
+                          aria-hidden="true"
+                        />
+                        <span>{item}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+              {article.cons.length > 0 && (
+                <div>
+                  <h2 className="flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-wider text-[#FF9E00]">
+                    <span className="size-1.5 rounded-full bg-[#FF9E00]" aria-hidden="true" />
+                    Kekurangan
+                  </h2>
+                  <ul className="mt-3 space-y-2 text-sm leading-relaxed text-slate-300">
+                    {article.cons.map((item, idx) => (
+                      <li key={`${idx}-${item}`} className="flex items-start gap-2.5">
+                        <span
+                          className="mt-2 size-1 shrink-0 rounded-full bg-[#FF9E00]/80"
+                          aria-hidden="true"
+                        />
+                        <span>{item}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+            </SpotlightCard>
           </section>
         )}
 
-        <div className="mt-8">
+        <div className="mt-9">
           <PortableTextRenderer
             blocks={article.body}
             featuredProductIds={validProductIds}
@@ -236,60 +273,86 @@ export default async function ArticlePage({ params }: PageProps<'/artikel/[slug]
         </div>
 
         {validProductIds.length >= 2 && (
-          <section aria-labelledby="spesifikasi-ringkas" className="mt-10">
-            <h2 id="spesifikasi-ringkas" className="text-lg font-semibold text-white">
+          <section aria-labelledby="spesifikasi-ringkas" className="mt-12">
+            <h2
+              id="spesifikasi-ringkas"
+              className="text-lg font-bold tracking-[-0.02em] text-white sm:text-xl"
+            >
               Perbandingan Spesifikasi
             </h2>
-            <div className="mt-3">
+            <div className="mt-4">
               <SpecComparisonTable productIds={validProductIds} />
             </div>
           </section>
         )}
 
         {validProductIds.length > 0 && (
-          <section
-            aria-labelledby="cek-harga-terbaru"
-            className="mt-10 rounded-xl border border-[#1E293B] bg-[#131B2E] p-4 sm:p-5"
-          >
-            <h2 id="cek-harga-terbaru" className="text-lg font-semibold text-white">
-              Cek Harga &amp; Stok Terbaru
-            </h2>
-            <p className="mt-1 text-sm text-slate-300">
-              Bandingkan ketersediaan stok dan promo terbaru sebelum memutuskan membeli.
-            </p>
-            <div className={`mt-4 grid gap-4 ${validProductIds.length > 1 ? 'sm:grid-cols-2' : ''}`}>
-              {validProductIds.map((id) => (
-                <ProductVerdictCard key={`bottom-${id}`} productId={id} />
-              ))}
-            </div>
+          <section aria-labelledby="cek-harga-terbaru" className="mt-12">
+            <SpotlightCard className="rounded-2xl border border-[#1E293B] bg-[#131B2E] p-5 sm:p-6">
+              <h2
+                id="cek-harga-terbaru"
+                className="text-lg font-bold tracking-[-0.02em] text-white"
+              >
+                Cek Harga &amp; Stok Terbaru
+              </h2>
+              <p className="mt-1.5 text-sm leading-relaxed text-slate-300">
+                Bandingkan ketersediaan stok dan promo terbaru sebelum memutuskan membeli.
+              </p>
+              <div
+                className={`mt-5 grid gap-4 ${validProductIds.length > 1 ? 'sm:grid-cols-2' : ''}`}
+              >
+                {validProductIds.map((id) => (
+                  <ProductVerdictCard key={`bottom-${id}`} productId={id} />
+                ))}
+              </div>
+            </SpotlightCard>
           </section>
         )}
 
-        <DisclosureBox className="mt-8" />
+        <DisclosureBox className="mt-10" />
 
         {relatedArticles.length > 0 && (
-          <section aria-labelledby="artikel-terkait" className="mt-10 border-t border-[#1E293B] pt-8">
-            <h2 id="artikel-terkait" className="text-lg font-semibold text-white">
+          <section aria-labelledby="artikel-terkait" className="mt-12 border-t border-[#1E293B] pt-9">
+            <h2
+              id="artikel-terkait"
+              className="text-lg font-bold tracking-[-0.02em] text-white sm:text-xl"
+            >
               Artikel Terkait
             </h2>
-            <ul className="mt-4 grid gap-4 sm:grid-cols-2">
+            <ul className="mt-5 grid gap-4 sm:grid-cols-2">
               {relatedArticles.map((related) => (
-                <li
-                  key={related.slug}
-                  className="group rounded-xl border border-[#1E293B] bg-[#111827] p-4 transition-colors hover:border-[#00F0FF]/50"
-                >
-                  <p className="font-mono text-xs font-medium uppercase tracking-wide text-slate-400">
-                    {ARTICLE_TYPE_LABEL[related.articleType]} · {CATEGORIES[related.category].label}
-                  </p>
-                  <h3 className="mt-1.5 text-base font-semibold leading-snug text-white">
-                    <Link
-                      href={`/artikel/${related.slug}`}
-                      className="transition-colors group-hover:text-[#00F0FF]"
-                    >
-                      {related.title}
-                    </Link>
-                  </h3>
-                  <p className="mt-2 line-clamp-2 text-sm text-slate-300">{related.excerpt}</p>
+                <li key={related.slug}>
+                  <SpotlightCard className="card-lift group flex h-full flex-col justify-between rounded-2xl border border-[#1E293B] bg-[#111827] p-5 hover:border-[#00F0FF]/45">
+                    <div>
+                      <p className="font-mono text-xs font-medium uppercase tracking-wide text-slate-400">
+                        {ARTICLE_TYPE_LABEL[related.articleType]} ·{' '}
+                        {CATEGORIES[related.category].label}
+                      </p>
+                      <h3 className="mt-2 text-base font-semibold leading-snug tracking-[-0.015em] text-white">
+                        <Link
+                          href={`/artikel/${related.slug}`}
+                          className="transition-colors group-hover:text-[#00F0FF]"
+                        >
+                          {related.title}
+                        </Link>
+                      </h3>
+                      <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-slate-300">
+                        {related.excerpt}
+                      </p>
+                    </div>
+                    <div className="mt-4 flex justify-end border-t border-[#1E293B] pt-3">
+                      <Link
+                        href={`/artikel/${related.slug}`}
+                        className="inline-flex items-center gap-1 font-mono text-[11px] font-semibold uppercase tracking-wider text-slate-300 transition-colors group-hover:text-[#00F0FF]"
+                      >
+                        <span>Baca</span>
+                        <ArrowUpRight
+                          className="size-3.5 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                          aria-hidden="true"
+                        />
+                      </Link>
+                    </div>
+                  </SpotlightCard>
                 </li>
               ))}
             </ul>

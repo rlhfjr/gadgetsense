@@ -7,7 +7,7 @@ export function DisclosureBox({ className = '' }: DisclosureBoxProps) {
     <aside
       role="note"
       aria-label="Pengungkapan link afiliasi"
-      className={`rounded-xl border border-[#1E293B] bg-[#0D1321] px-4 py-3 text-sm leading-relaxed text-slate-400 ${className}`}
+      className={`rounded-2xl border border-[#1E293B] bg-[#0D1321]/90 px-5 py-4 text-xs leading-relaxed text-slate-400 sm:text-sm ${className}`}
     >
       <p>
         <span className="font-semibold text-white">Pengungkapan:</span> Link Shopee dan TikTok
@@ -15,8 +15,8 @@ export function DisclosureBox({ className = '' }: DisclosureBoxProps) {
         bisa mendapat komisi tanpa biaya tambahan untukmu. Komisi tidak memengaruhi penilaian kami.
       </p>
       <p className="mt-1.5">
-        Harga dan stok adalah acuan saat tanggal pengecekan dan bisa berubah sewaktu-waktu. Selalu cek
-        ulang di halaman toko sebelum membayar.
+        Harga dan stok adalah acuan saat tanggal pengecekan dan bisa berubah sewaktu-waktu. Selalu
+        cek ulang di halaman toko sebelum membayar.
       </p>
     </aside>
   );

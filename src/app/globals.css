@@ -6,10 +6,212 @@
   --font-mono: var(--font-geist-mono);
 }
 
+:root {
+  --ease-editorial: cubic-bezier(0.16, 1, 0.3, 1);
+  color-scheme: dark;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
 .bg-tech-grid {
   background-color: #0a0e17;
   background-image:
-    linear-gradient(to right, rgba(30, 41, 59, 0.32) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(30, 41, 59, 0.32) 1px, transparent 1px);
-  background-size: 32px 32px;
+    radial-gradient(ellipse 80% 50% at 50% -10%, rgba(0, 240, 255, 0.055), transparent 70%),
+    linear-gradient(to right, rgba(30, 41, 59, 0.3) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(30, 41, 59, 0.3) 1px, transparent 1px);
+  background-size: 100% 100%, 32px 32px, 32px 32px;
+}
+
+/* Navigasi underline halus ala editorial */
+.nav-underline {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.nav-underline::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -4px;
+  width: 100%;
+  height: 1.5px;
+  background-color: #00f0ff;
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform 0.35s var(--ease-editorial);
+}
+
+.nav-underline:hover::after,
+.nav-underline[aria-current="page"]::after {
+  transform: scaleX(1);
+  transform-origin: left;
+}
+
+/* Keyframes pembuka & transisi */
+@keyframes softRise {
+  0% {
+    opacity: 0;
+    transform: translateY(100%);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes softFade {
+  0% {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes barRise {
+  0% {
+    opacity: 0;
+    transform: translateY(100%);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.hero-rise {
+  display: inline-block;
+  animation: softRise 0.8s var(--ease-editorial) both;
+}
+
+.hero-fade {
+  animation: softFade 0.8s var(--ease-editorial) both;
+}
+
+.bar-rise {
+  animation: barRise 0.55s var(--ease-editorial) both;
+}
+
+/* Scroll reveal (curtain) */
+.curtain-item {
+  opacity: 0;
+  transform: translateY(20px);
+  transition:
+    opacity 0.7s var(--ease-editorial),
+    transform 0.7s var(--ease-editorial);
+}
+
+.curtain-item.is-shown {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Spotlight kartu mengikuti kursor pada perangkat dengan hover */
+.spotlight-card {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+
+.spotlight-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(
+    380px circle at var(--x, 50%) var(--y, 50%),
+    rgba(0, 240, 255, 0.075),
+    transparent 62%
+  );
+  opacity: 0;
+  transition: opacity 0.35s ease;
+}
+
+@media (hover: hover) {
+  .spotlight-card:hover::before {
+    opacity: 1;
+  }
+}
+
+/* Elevasi kartu & zoom gambar halus */
+.card-lift {
+  transition:
+    transform 0.55s var(--ease-editorial),
+    border-color 0.35s ease,
+    box-shadow 0.55s var(--ease-editorial);
+}
+
+.card-media-zoom {
+  transition: transform 0.75s var(--ease-editorial);
+}
+
+@media (hover: hover) {
+  .card-lift:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 18px 40px -16px rgba(0, 0, 0, 0.65);
+  }
+
+  .group:hover .card-media-zoom {
+    transform: scale(1.04);
+  }
+}
+
+/* Scrollbar halus */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #0a0e17;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #1e293b;
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #334155;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .hero-rise,
+  .hero-fade,
+  .bar-rise {
+    animation: none !important;
+  }
+
+  .curtain-item {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+
+  .card-lift,
+  .card-media-zoom,
+  .nav-underline::after,
+  .spotlight-card::before {
+    transition: none !important;
+  }
+
+  .card-lift:hover,
+  .group:hover .card-media-zoom {
+    transform: none !important;
+  }
 }

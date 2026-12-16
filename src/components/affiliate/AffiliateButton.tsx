@@ -20,9 +20,10 @@ const PLATFORM_LABEL: Record<AffiliatePlatform, string> = {
 };
 
 const PLATFORM_STYLE: Record<AffiliatePlatform, string> = {
-  shopee: 'bg-[#ee4d2d] text-white hover:bg-[#d73211] focus-visible:outline-[#ee4d2d]',
+  shopee:
+    'bg-[#ee4d2d] text-white hover:bg-[#ff5938] hover:-translate-y-0.5 active:scale-[0.98] focus-visible:outline-[#ee4d2d]',
   tiktok:
-    'border border-slate-700 bg-[#0A0E17] text-white hover:border-[#00F0FF] hover:text-[#00F0FF] focus-visible:outline-[#00F0FF]',
+    'border border-slate-700 bg-[#0A0E17] text-white hover:border-[#00F0FF] hover:bg-[#00F0FF]/10 hover:text-[#00F0FF] hover:-translate-y-0.5 active:scale-[0.98] focus-visible:outline-[#00F0FF]',
 };
 
 const SIZE_STYLE: Record<ButtonSize, string> = {
@@ -30,7 +31,8 @@ const SIZE_STYLE: Record<ButtonSize, string> = {
   compact: 'min-h-10 px-3 text-sm',
 };
 
-const BASE_STYLE = 'inline-flex items-center justify-center gap-1.5 rounded-md font-semibold whitespace-nowrap transition-colors';
+const BASE_STYLE =
+  'group/btn inline-flex items-center justify-center gap-1.5 rounded-lg font-semibold whitespace-nowrap transition-all duration-300';
 const DISABLED_STYLE = 'cursor-not-allowed border border-[#1E293B] bg-[#0D1321] text-slate-500';
 
 function getValidHttpUrl(rawUrl: string | undefined): string | null {
@@ -101,10 +103,15 @@ export function AffiliateButton({
           priceRef: product.priceRef,
         })
       }
-      className={`${BASE_STYLE} ${sizeStyle} transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 ${PLATFORM_STYLE[platform]} ${className}`}
+      className={`${BASE_STYLE} ${sizeStyle} focus-visible:outline-2 focus-visible:outline-offset-2 ${PLATFORM_STYLE[platform]} ${className}`}
     >
       {size === 'compact' ? label : `Cek di ${label}`}
-      {size === 'default' && <ExternalLink aria-hidden="true" className="size-4" />}
+      {size === 'default' && (
+        <ExternalLink
+          aria-hidden="true"
+          className="size-3.5 shrink-0 transition-transform duration-300 group-hover/btn:translate-x-0.5 group-hover/btn:-translate-y-0.5"
+        />
+      )}
     </a>
   );
 }

@@ -33,7 +33,7 @@ function InlineAffiliateCards({
   if (validProductIds.length === 0) return null;
 
   return (
-    <div className="not-prose my-6 space-y-3">
+    <div className="not-prose my-7 space-y-3">
       {note && <p className="text-sm font-medium text-slate-300">{note}</p>}
       <div className={`grid gap-4 ${validProductIds.length > 1 ? 'sm:grid-cols-2' : ''}`}>
         {validProductIds.map((id) => (
@@ -91,7 +91,7 @@ export async function PortableTextRenderer({
   const autoCtaIndex = hasManualCta ? -1 : findSecondH2Index(blocks);
 
   return (
-    <div className="prose prose-invert max-w-none prose-headings:scroll-mt-20 prose-headings:font-bold prose-headings:tracking-tight prose-headings:text-white prose-h2:border-b prose-h2:border-[#1E293B] prose-h2:pb-2 prose-p:text-slate-300 prose-li:text-slate-300 prose-strong:text-white prose-a:text-[#00F0FF] prose-a:underline-offset-4">
+    <div className="prose prose-invert max-w-none prose-headings:scroll-mt-20 prose-headings:font-bold prose-headings:tracking-[-0.02em] prose-headings:text-white prose-h2:border-b prose-h2:border-[#1E293B] prose-h2:pb-2.5 prose-p:leading-[1.75] prose-p:text-slate-300 prose-li:leading-[1.7] prose-li:text-slate-300 prose-strong:text-white prose-a:text-[#00F0FF] prose-a:underline-offset-4">
       {blocks.map((block, index) => {
         if (block.type === 'h2') {
           return (
@@ -124,8 +124,8 @@ export async function PortableTextRenderer({
 
         if (block.type === 'image') {
           return (
-            <figure key={`img-${index}`} className="not-prose my-6">
-              <div className="overflow-hidden rounded-xl border border-[#1E293B] bg-[#0D1321]">
+            <figure key={`img-${index}`} className="not-prose my-7">
+              <div className="overflow-hidden rounded-2xl border border-[#1E293B] bg-[#0D1321]">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={block.url}
@@ -135,7 +135,7 @@ export async function PortableTextRenderer({
                 />
               </div>
               {block.alt && (
-                <figcaption className="mt-2 text-center font-mono text-xs text-slate-400">
+                <figcaption className="mt-2.5 text-center font-mono text-xs text-slate-400">
                   {block.alt}
                 </figcaption>
               )}
@@ -151,15 +151,20 @@ export async function PortableTextRenderer({
               : 'bg-[#00F0FF] text-[#0A0E17] hover:bg-[#33F3FF]';
 
           return (
-            <div key={`btn-${index}`} className="not-prose my-5">
+            <div key={`btn-${index}`} className="not-prose my-6">
               <a
                 href={block.url}
                 target={isExternal ? '_blank' : undefined}
                 rel={isExternal ? 'noopener noreferrer nofollow' : undefined}
-                className={`inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-md px-5 text-sm font-semibold transition-colors sm:w-auto ${styleClass}`}
+                className={`group/btn inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg px-5 text-sm font-semibold transition-all duration-300 hover:-translate-y-0.5 active:scale-[0.98] sm:w-auto ${styleClass}`}
               >
                 <span>{block.label}</span>
-                {isExternal && <ExternalLink className="size-4 shrink-0" aria-hidden="true" />}
+                {isExternal && (
+                  <ExternalLink
+                    className="size-4 shrink-0 transition-transform duration-300 group-hover/btn:translate-x-0.5 group-hover/btn:-translate-y-0.5"
+                    aria-hidden="true"
+                  />
+                )}
               </a>
             </div>
           );
@@ -181,9 +186,11 @@ export async function PortableTextRenderer({
           if (validProductIds.length < 2) return null;
 
           return (
-            <div key={`spec-${index}`} className="not-prose my-6 space-y-3">
+            <div key={`spec-${index}`} className="not-prose my-7 space-y-3">
               {block.title && (
-                <h3 className="text-base font-semibold text-white">{block.title}</h3>
+                <h3 className="text-base font-bold tracking-[-0.015em] text-white">
+                  {block.title}
+                </h3>
               )}
               <SpecComparisonTable productIds={validProductIds} />
             </div>
@@ -196,14 +203,16 @@ export async function PortableTextRenderer({
           return (
             <div
               key={`spotlight-${index}`}
-              className="not-prose my-6 space-y-3 rounded-xl border border-[#1E293B] bg-[#131B2E] p-4"
+              className="not-prose my-7 space-y-3 rounded-2xl border border-[#1E293B] bg-[#131B2E] p-5"
             >
               {block.badge && (
                 <p className="font-mono text-xs font-semibold uppercase tracking-wide text-[#39FF14]">
                   {block.badge}
                 </p>
               )}
-              {block.summary && <p className="text-sm text-slate-300">{block.summary}</p>}
+              {block.summary && (
+                <p className="text-sm leading-relaxed text-slate-300">{block.summary}</p>
+              )}
               <ProductVerdictCard productId={block.productId} />
             </div>
           );
